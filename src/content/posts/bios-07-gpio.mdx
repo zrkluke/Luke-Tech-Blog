@@ -1,0 +1,77 @@
+---
+title: "BIOS 入門 07：GPIO：輸入與輸出"
+description: "切換訊號方向、高低電位與有效極性，理解讀取按鈕和控制 LED 的差別。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 7 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+要讓程式控制 LED，或讀取按鈕是否按下，需要一條能和外部電路交換訊號的路徑。**GPIO 就是通用輸入／輸出介面。**
+
+## 先看訊號往哪裡走
+
+Pin 就是晶片與外部電路連接的實體接腳；GPIO Pin 是具備通用輸入／輸出功能的接腳。不是每個接腳都是 GPIO，有些還可以切換成其他硬體功能。
+
+| 方向           | 訊號路徑        | 例子                    |
+| -------------- | --------------- | ----------------------- |
+| 輸出（Output） | GPIO → 外部電路 | 控制 LED 或裝置電源開關 |
+| 輸入（Input）  | 外部電路 → GPIO | 讀取按鈕、裝置就緒訊號  |
+
+方向以接腳為觀察點。Input 時，程式讀到的是外部訊號；Output 時，程式設定輸出狀態。
+
+## High 不一定等於「啟動」
+
+High 是高邏輯電位，通常表示 1；Low 是低邏輯電位，通常表示 0。哪個電位算「啟動」是電路約定的，這個約定叫**有效極性**：High 有效用 1 啟動，Low 有效則用 0 啟動。
+
+High 的實際電壓也不是固定 3.3 V。方向、電壓範圍與有效極性都必須依平台文件確認。輸入接腳沒有人驅動時，可能沒有穩定的高低狀態，稱為「浮接」；常用上拉／下拉電阻，讓它預設保持在高／低電位。
+
+## 動手試試：把電位和含義分開
+
+先選 Output 並固定為「1 · High」，只切換有效極性：電位沒變，為什麼 LED 卻反過來？再固定「Low 有效」並切換電位，驗證「0 不一定代表關閉」。最後選 Input，操作外部按鈕，觀察訊號方向與 CPU 讀到的值。
+
+<BiosLab lesson={7} />
+
+這個模型省略電阻、負載與電氣限制，只展示訊號方向和邏輯關係。Input 模式下，寫入輸出設定不等於能控制外部訊號。
+
+## BIOS 為什麼要管 GPIO？
+
+某些裝置在 OS 啟動前就需要供電或解除 Reset，韌體必須先設定相應接腳。即使兩塊主機板使用同一顆 PCH，接線不同也會需要不同設定。
+
+<BiosPhotos lesson={7} />
+
+<BiosConcepts lesson={7} />
+
+<details>
+<summary>再深入一點：先選功能，再談 Input／Output</summary>
+
+同一個實體接點可能用作 GPIO，也可能交給 SPI 這類專用通訊介面。選擇接點要做哪項工作的設定，文件常稱為 **Pin Mux／Pad Mode（接腳功能選擇）**。若接點仍交給 SPI 控制，單純改 GPIO 輸出值，不一定能控制它。
+
+閱讀程式時可以依序追：主機板接線 → 接點功能 → 方向 → 電位與有效極性 → 初始化時機。Intel 的 GPIO 設定結構就分開描述 PadMode（功能）、Direction（方向）與 OutputState（輸出狀態）；實際可用功能仍依平台文件。[Intel GPIO 設定定義](https://github.com/intel/FSP/blob/master/CoffeeLakeFspBinPkg/Include/GpioConfig.h)
+
+</details>
+
+## 記住這三點
+
+- Output 控制訊號，Input 觀察訊號。
+- CPU 透過控制器介面設定或讀取 GPIO。
+- 電位、有效極性與實際電壓是不同概念。
+
+<details>
+  <summary>想一想：按下按鈕一定讀到 1 嗎？</summary>
+  <p>
+    不一定。Low 有效的按鈕可以在按下時讀到 0；軟體需要依電路定義判斷「按下」。
+  </p>
+</details>
+
+<BiosLesson lesson={7} />

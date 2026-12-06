@@ -1,0 +1,71 @@
+---
+title: "BIOS Fundamentals 12: Modules, Libraries, and Packages in EDK2"
+description: "Follow firmware code from its source grouping through linking to execution."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 12. Examples use simplified models of a typical PC.
+
+You can find your way around a BIOS codebase by looking at what the modules, libraries, and packages do. EDK2 is an open-source firmware development environment and provides the examples here.
+
+## Three kinds of organization
+
+| Term    | Purpose                                   | Example                                                              |
+| ------- | ----------------------------------------- | -------------------------------------------------------------------- |
+| Module  | A unit of code with a particular function | GPIO initialization                                                  |
+| Library | Reusable function implementations         | Functions for MMIO reads and writes                                  |
+| Package | Groups source, interfaces, and resources  | MdePkg, a package that supplies shared EDK2 interfaces and resources |
+
+A package typically uses a `.dec` file to declare its public resources. Modules can use libraries from other packages, and a package can contain different kinds of resources. The package groups the files for development.
+
+## What happens to a library at build time?
+
+EDK2 commonly links a library implementation into the module that uses it. If modules A and B both use the same library source, each can link the implementation into its own build artifact. This does not establish a shared copy of the code or its globals at runtime.
+
+| View      | What to look for                                                       |
+| --------- | ---------------------------------------------------------------------- |
+| Source    | Which package declares the interface, and where the source is kept     |
+| Build     | Which implementation is linked into each module                        |
+| Execution | When the CPU runs the module, and what hardware and services are ready |
+
+## Trace a real call
+
+IoLib collects functions for hardware input and output, including `MmioWrite32()`. If a project has modules named `GpioInitPei` and `GpioInitDxe`, the names suggest GPIO initialization in PEI and DXE. Read the code and configuration to verify when they actually run and whether memory, power, and the device are ready.
+
+<details>
+<summary>Which build file should I open?</summary>
+
+| File | What it tells you                                                     |
+| ---- | --------------------------------------------------------------------- |
+| INF  | A module or library's source files and dependencies                   |
+| DEC  | The interfaces and resources a package declares                       |
+| DSC  | The modules and library implementations selected for a platform build |
+| FDF  | Where the built binaries go in the firmware image                     |
+
+A **Library Class** declares the required set of functions. A **Library Instance** provides an implementation. A module can request the `DebugLib` interface, while the platform selects an implementation that determines where the debug messages go. This resembles dependency injection at build time. To find the code that will run, check the choices and overrides in the platform's DSC file. [EDK2 build description files](https://www.tianocore.org/tianocore-wiki.github.io/build-tooling/build-workflows/build_description_files.html) · [DSC specification](https://tianocore-docs.github.io/edk2-DscSpecification/release-1.28/edk2-DscSpecification-release-1.28.pdf)
+
+</details>
+
+## See the physical parts
+
+![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
+
+Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
+
+© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-12.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-11-firmware-ecosystem)

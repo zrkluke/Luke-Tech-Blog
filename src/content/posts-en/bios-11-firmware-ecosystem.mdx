@@ -1,0 +1,57 @@
+---
+title: "BIOS Fundamentals 11: Intel, AMI, and the Product BIOS Team"
+description: "See how chip initialization, shared firmware, and board-specific integration fit together."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 11. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+A product BIOS team integrates firmware from several sources and adds what the board and product need. Much of the basic controller initialization can be reused.
+
+## Who contributes what?
+
+| Source                                                      | Typical contribution                                                      |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Intel reference code (RC) or Firmware Support Package (FSP) | Initialization for Intel chips such as processors and memory controllers  |
+| A firmware vendor, such as AMI with Aptio                   | A commercial firmware foundation, shared features, and tools              |
+| The product BIOS team                                       | Integrates components, develops board features, and validates the product |
+
+RC stands for **Reference Code**. Delivery and licensing depend on the platform. **FSP (Firmware Support Package)** packages chip initialization in a precompiled software component and exposes integration interfaces and settings. FSP covers part of a complete firmware implementation. The relationship between RC and FSP depends on the project. [Intel FSP overview](https://www.intel.com/content/www/us/en/support/articles/000094560/processors/intel-xeon-processors.html)
+
+## Same CPU, different wiring
+
+In the [board matching demo](/posts/bios-11-firmware-ecosystem#動手試試同-cpu設定可以照抄嗎), board A uses GPIO A for the device power control, while board B uses GPIO C. Keep the firmware setting at GPIO A and change the board to B. Then change the setting to GPIO C. This model isolates the effect of one connection. Memory, power, ACPI descriptions, and boot timing can also differ between actual systems.
+
+## A software engineer's view
+
+Integrating a vendor software development kit (SDK) gives you existing capabilities. You still have to check compatibility, configuration, and when to call each function. A successful build confirms only part of the setup. When debugging, trace where the setting comes from, when it is applied, and which condition it affects. Intel publishes FSP binaries and settings by platform. [Intel FSP packages](https://github.com/intel/FSP)
+
+## See the physical parts
+
+![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+
+The metal lid covers the processor. Firmware storage is a separate component.
+
+© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
+
+![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+
+The photo shows the chip package on a motherboard. The controllers are inside the package.
+
+© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-11.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-10-uefi-edk2) · [Next lesson →](/en/posts/bios-12-code-organization)

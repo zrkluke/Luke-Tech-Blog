@@ -1,0 +1,57 @@
+---
+title: "BIOS Fundamentals 05: What Does the PCH Do?"
+description: "Compare access to RAM with access to controllers in the Platform Controller Hub."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 5. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+The **Platform Controller Hub (PCH)** is hardware that brings several peripheral controllers together. The CPU runs firmware and operating system instructions. The PCH provides dedicated circuits for peripheral tasks.
+
+## Controllers inside the hub
+
+On a typical Intel desktop PC, a PCH can provide controllers for USB devices, SPI communication with chips, and GPIO. GPIO, covered in lesson 7, lets a program read or control simple external signals. Each controller has its own register interface. That is why PCH documentation lists many registers.
+
+Think of a building that houses specialized departments. The building represents the PCH, the departments represent the controllers, and their entry points represent the registers. The picture shows which circuits are inside the hub.
+
+## Does everything go through the PCH?
+
+RAM usually connects to a memory controller inside the CPU. Some high-speed peripherals can also connect directly to the CPU. Exact wiring depends on the product. Some designs combine a processor and several controllers on a system-on-chip (SoC).
+
+## Follow the highlighted path
+
+In the [PCH demo](/posts/bios-05-pch#bios-設定-pch是什麼意思), switch between RAM and a USB device connected through the PCH. Watch which path lights up. In the GPIO example, software uses the GPIO controller exposed by that PCH. Other designs can provide GPIO through a different chip or the SoC.
+
+## Check your understanding
+
+When someone says “BIOS configures the PCH,” who performs the work? The CPU runs BIOS instructions and writes the relevant settings, then the specific controller performs its hardware task.
+
+## See the physical parts
+
+![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+
+The metal lid covers the processor. Firmware storage is a separate component.
+
+© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
+
+![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+
+The photo shows the chip package on a motherboard. The controllers are inside the package.
+
+© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-05.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-04-mmio) · [Next lesson →](/en/posts/bios-06-bios-and-drivers)

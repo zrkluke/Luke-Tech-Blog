@@ -1,0 +1,53 @@
+---
+title: "BIOS Fundamentals 10: UEFI, EDK2, and the BIOS Image"
+description: "Compare the specification, the development toolkit, and the built firmware image."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 10. Examples use simplified models of a typical PC.
+
+UEFI defines firmware interfaces, EDK2 supplies code and tools for implementing firmware, and a BIOS image is a built firmware artifact for a target platform. The three names describe different kinds of things.
+
+## A contract and an implementation
+
+**UEFI (Unified Extensible Firmware Interface)** standardizes firmware interfaces and services so that software such as an OS loader can use them in a common way. Implementations can share an API contract and still use different source code.
+
+**EDK2** is an open-source firmware development environment with shared code, libraries, modules, and build tools. A project still needs initialization code, board settings, and product features for its intended platform. Building turns that code and configuration into a deployable result. A **BIOS image** is the resulting firmware file, and flashing writes an image to flash memory. [TianoCore EDK2 project](https://github.com/tianocore/edk2)
+
+## Compare the three roles
+
+| Item               | Software equivalent          | Can it serve as the firmware image?                             |
+| ------------------ | ---------------------------- | --------------------------------------------------------------- |
+| UEFI specification | API contract                 | It defines the rules and supplies no executable firmware image. |
+| EDK2               | Source project and toolchain | The project still needs platform integration and a build.       |
+| BIOS image         | Built deployment artifact    | The board, image format, and update method must be compatible.  |
+
+Two motherboards can support UEFI while requiring different images. The path from source code to image to SPI flash describes development and deployment.
+
+## UEFI, PI, and ACPI
+
+UEFI specifies standard firmware interfaces and services. PI describes firmware initialization phases such as SEC, PEI, and DXE. ACPI covers platform descriptions and power management interfaces used by the OS. People often call modern UEFI-based firmware “BIOS” in casual conversation.
+
+## See the physical parts
+
+![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
+
+Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
+
+© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-10.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-09-acpi) · [Next lesson →](/en/posts/bios-11-firmware-ecosystem)

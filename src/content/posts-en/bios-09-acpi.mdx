@@ -1,0 +1,56 @@
+---
+title: "BIOS Fundamentals 09: How ACPI Helps the OS Understand the Hardware"
+description: "Use a laptop lid event to distinguish platform information from operating system policy."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 9. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+Two laptops can run the same Windows version even though their boards and power circuits differ. **ACPI (Advanced Configuration and Power Interface)** gives the firmware and OS a common way to describe the platform and manage power.
+
+## The information firmware supplies
+
+Firmware provides **ACPI tables** that describe some devices, resources, and power management details. Certain tables also contain methods the OS can interpret and run.
+
+A sensor detects when the laptop lid closes. The platform exposes the event or status through hardware and the ACPI interface. Some designs involve a GPIO or an **embedded controller (EC)**, a small controller that can handle tasks such as buttons and power. The wiring and division of responsibility vary by design.
+
+## The decision the OS makes
+
+In the [lid demo](/posts/bios-09-acpi#動手試試改政策不改硬體事件), close the lid and switch the OS policy from sleep to do nothing. The signal is the same and the result differs. Then leave the policy set to do nothing and open and close the lid. The model compares the decision without trying to reproduce real sleep and wake timing.
+
+ACPI provides standardized information and operations. The OS applies its own policy. It also still uses device drivers for tasks such as reading or writing a USB controller.
+
+<details>
+<summary>How an ACPI method reaches the OS</summary>
+
+A control method is a small program for a specific operation. Engineers commonly write methods in **ACPI Source Language (ASL)** and compile them to **ACPI Machine Language (AML)**, a bytecode the OS's ACPI interpreter can process. This gives some tables behavior beyond a static configuration file. The interpreter runs the defined methods, which are separate from the full BIOS codebase. [ACPI overview of ASL and AML](https://uefi.org/specs/ACPI/6.5/Frontmatter/Overview.html) · [ACPI hardware interface](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/04_ACPI_Hardware_Specification/ACPI_Hardware_Specification.html)
+
+</details>
+
+## Check your understanding
+
+If the laptop stays awake after closing the lid, check the hardware event, how it is described and reported, and the OS policy. If the policy is set to do nothing, staying awake may be the expected result.
+
+## See the physical parts
+
+![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+
+The photo shows the chip package on a motherboard. The controllers are inside the package.
+
+© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-09.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-08-boot-phases) · [Next lesson →](/en/posts/bios-10-uefi-edk2)

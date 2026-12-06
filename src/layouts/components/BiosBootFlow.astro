@@ -1,0 +1,370 @@
+---
+const phases = [
+  ["SEC", "早期執行環境"],
+  ["PEI", "建立主記憶體"],
+  ["DXE", "硬體與開機服務"],
+  ["BDS", "選擇開機項目"],
+];
+---
+
+<bios-boot-flow>
+  <div class="boot-heading">
+    <h3>開機階段與可用資源</h3><button type="button" data-boot-reset disabled
+      >重設</button
+    >
+  </div>
+  <p class="boot-intro">
+    沿時間順序前進，觀察每個階段完成後，多了哪些可用資源。
+  </p>
+  <div class="boot-timeline" role="list" aria-label="典型 PI 開機階段">
+    {
+      phases.map(([name, task], i) => (
+        <div
+          class="phase"
+          role="listitem"
+          data-boot-phase={i}
+          data-state={i === 0 ? "current" : "waiting"}
+          aria-current={i === 0 ? "step" : undefined}
+        >
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M10 4h18l10 10v30H10ZM28 4v11h10M20 23l-5 6 5 6m9-12 5 6-5 6" />
+          </svg>
+          <>
+            <strong>{name}</strong>
+            <span>{task}</span>
+            <small data-phase-state>{i === 0 ? "目前進度" : "尚未到達"}</small>
+          </>
+        </div>
+      ))
+    }
+  </div>
+  <div class="resources" data-memory="temporary">
+    <span class="memory-light" aria-hidden="true"></span><strong
+      data-memory-label>暫時記憶體可用，DRAM 尚未就緒</strong
+    >
+  </div>
+  <div class="boot-actions">
+    <button type="button" data-boot-play disabled>▶ 播放開機流程</button><button
+      type="button"
+      data-boot-next
+      disabled>下一階段：PEI →</button
+    >
+  </div>
+  <div class="boot-status" role="status" aria-live="polite" aria-atomic="true">
+    <strong data-boot-title>SEC：建立最初的執行環境。</strong><p
+      data-boot-description
+    >
+      先使用平台提供的有限資源，還不能假設完整 DRAM 已可用。
+    </p>
+  </div>
+  <p class="boot-note">
+    這是典型 PI
+    主線的簡化示意。階段是程式執行過程，不是四顆晶片；每一步不代表真實耗時。
+  </p>
+</bios-boot-flow>
+<script>
+  class BiosBootFlow extends HTMLElement {
+    private phase = 0;
+    private playing = false;
+    private timer: ReturnType<typeof setTimeout> | undefined;
+    private initialized = false;
+    connectedCallback() {
+      if (!this.initialized) {
+        this.initialized = true;
+        this.addEventListener("click", (event) => {
+          const button = (
+            event.target as HTMLElement
+          ).closest<HTMLButtonElement>("button");
+          if (!button || button.disabled) return;
+          if (button.hasAttribute("data-boot-reset")) this.reset();
+          if (button.hasAttribute("data-boot-play")) {
+            if (this.playing) {
+              this.stop();
+              this.render();
+            } else {
+              this.reset();
+              this.playing = true;
+              this.render();
+              this.tick();
+            }
+          }
+          if (button.hasAttribute("data-boot-next")) {
+            this.stop();
+            this.phase = Math.min(3, this.phase + 1);
+            this.render();
+          }
+        });
+      }
+      this.render();
+    }
+    disconnectedCallback() {
+      this.stop();
+    }
+    private stop() {
+      clearTimeout(this.timer);
+      this.playing = false;
+    }
+    reset() {
+      this.stop();
+      this.phase = 0;
+      this.render();
+    }
+    private tick() {
+      this.timer = setTimeout(() => {
+        this.phase += 1;
+        if (this.phase === 3) this.playing = false;
+        this.render();
+        if (this.playing) this.tick();
+      }, 1300);
+    }
+    private render() {
+      const states = [
+        [
+          "SEC：建立最初的執行環境。",
+          "先使用平台提供的有限資源，還不能假設完整 DRAM 已可用。",
+        ],
+        [
+          "PEI 完成：主記憶體已建立。",
+          "這是重要的資源轉折；PEI 會把記憶體範圍等交接資料，傳給後續階段使用。",
+        ],
+        [
+          "DXE：初始化更多硬體與服務。",
+          "已有可用主記憶體，能載入更多模組；實際執行仍須滿足各自依賴。",
+        ],
+        [
+          "BDS：選擇並啟動開機項目。",
+          "接著由開機載入程式（Bootloader）載入 OS；選到開機項目不等於 OS 已全部啟動完成。",
+        ],
+      ];
+      this.querySelectorAll<HTMLElement>("[data-boot-phase]").forEach(
+        (el, i) => {
+          el.dataset.state =
+            i < this.phase ? "done" : i === this.phase ? "current" : "waiting";
+          if (i === this.phase) el.setAttribute("aria-current", "step");
+          else el.removeAttribute("aria-current");
+          el.querySelector("[data-phase-state]")!.textContent =
+            i < this.phase
+              ? "✓ 已通過"
+              : i === this.phase
+                ? "目前進度"
+                : "尚未到達";
+        },
+      );
+      const permanent = this.phase > 0;
+      this.querySelector<HTMLElement>("[data-memory]")!.dataset.memory =
+        permanent ? "ready" : "temporary";
+      this.querySelector("[data-memory-label]")!.textContent = permanent
+        ? "主記憶體已就緒：後續程式可使用 RAM"
+        : "暫時記憶體可用，DRAM 尚未就緒";
+      this.querySelector("[data-boot-title]")!.textContent =
+        states[this.phase][0];
+      this.querySelector("[data-boot-description]")!.textContent =
+        states[this.phase][1];
+      const play = this.querySelector<HTMLButtonElement>("[data-boot-play]")!;
+      this.querySelector<HTMLButtonElement>("[data-boot-reset]")!.disabled =
+        false;
+      play.disabled = false;
+      play.textContent = this.playing ? "停止播放" : "▶ 播放開機流程";
+      const next = this.querySelector<HTMLButtonElement>("[data-boot-next]")!;
+      next.disabled = this.phase === 3 || this.playing;
+      next.textContent =
+        this.phase === 3
+          ? "交給 Bootloader → OS"
+          : `下一階段：${["PEI", "DXE", "BDS"][this.phase]} →`;
+    }
+  }
+  if (!customElements.get("bios-boot-flow"))
+    customElements.define("bios-boot-flow", BiosBootFlow);
+</script>
+<style>
+  bios-boot-flow {
+    display: block;
+    container-type: inline-size;
+  }
+  .boot-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+  }
+  .boot-heading button {
+    flex-shrink: 0;
+  }
+  h3 {
+    font-size: 1.2rem;
+    margin: 0.7rem 0;
+    color: #203e5d;
+  }
+  p.boot-intro,
+  p.boot-note {
+    font-size: 0.85rem;
+    line-height: 1.7;
+    color: #526579;
+    margin: 0.6rem 0;
+  }
+  .boot-timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.8rem;
+    margin: 1.2rem 0;
+  }
+  .phase {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.8rem 0.3rem;
+    border: 2px solid #d0dce7;
+    border-radius: 10px;
+    background: white;
+    text-align: center;
+    min-width: 0;
+  }
+  .phase:not(:last-child)::after {
+    content: "→";
+    position: absolute;
+    right: -0.85rem;
+    top: 40%;
+    color: #547593;
+  }
+  .phase svg {
+    width: 35px;
+    height: 35px;
+    stroke: #5a7390;
+    stroke-width: 2.2;
+    fill: none;
+  }
+  .phase strong {
+    font-size: 0.95rem;
+    color: #203e5d;
+  }
+  .phase span,
+  .phase small {
+    font-size: 0.7rem;
+    color: #526579;
+  }
+  .phase[data-state="current"] {
+    border-color: #317eb7;
+    background: #e8f4ff;
+    animation: arrive 0.5s ease-out;
+  }
+  .phase[data-state="done"] {
+    background: #eef9f2;
+    border-color: #7fb99c;
+  }
+  .phase[data-state="waiting"] svg {
+    opacity: 0.45;
+  }
+  .resources {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.8rem;
+    border-radius: 8px;
+    background: #fff3db;
+  }
+  .resources strong {
+    font-size: 0.85rem;
+    color: #72551f;
+  }
+  .memory-light {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #d8a142;
+  }
+  [data-memory="ready"] {
+    background: #e5f5eb;
+  }
+  [data-memory="ready"] strong {
+    color: #246342;
+  }
+  [data-memory="ready"] .memory-light {
+    background: #378b5e;
+    box-shadow: 0 0 8px #81cda7;
+  }
+  .boot-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+    margin: 1rem 0;
+  }
+  button {
+    font: inherit;
+    font-size: 0.85rem;
+    min-height: 44px;
+    border: 1px solid #779ab7;
+    border-radius: 7px;
+    padding: 0.6rem 0.8rem;
+    color: #204b74;
+    background: white;
+    cursor: pointer;
+  }
+  button[data-boot-play] {
+    background: #235e99;
+    color: white;
+  }
+  button:focus-visible {
+    outline: 3px solid #176fb8;
+    outline-offset: 3px;
+  }
+  button:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+  .boot-status {
+    border-left: 4px solid #4380b8;
+    padding: 0.8rem 1rem;
+    background: white;
+    border-radius: 5px;
+  }
+  .boot-status strong {
+    font-size: 0.95rem;
+    color: #203e5d;
+  }
+  .boot-status p {
+    font-size: 0.85rem;
+    color: #526579;
+    margin: 0.4rem 0 0;
+  }
+  @keyframes arrive {
+    from {
+      box-shadow: 0 0 0 5px #b8dbf6;
+    }
+    to {
+      box-shadow: none;
+    }
+  }
+  @container (max-width:430px) {
+    .boot-timeline {
+      grid-template-columns: 1fr;
+      gap: 0.8rem;
+    }
+    .phase {
+      display: grid;
+      grid-template-columns: 35px 1fr;
+      text-align: left;
+      padding: 0.6rem 0.8rem;
+      column-gap: 0.7rem;
+    }
+    .phase svg {
+      grid-row: 1 / 4;
+    }
+    .phase:not(:last-child)::after {
+      content: "↓";
+      top: auto;
+      bottom: -1.05rem;
+      right: 50%;
+    }
+    .boot-actions button {
+      flex: 1 1 170px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .phase {
+      animation: none !important;
+    }
+  }
+</style>

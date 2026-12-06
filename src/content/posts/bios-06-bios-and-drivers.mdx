@@ -1,0 +1,85 @@
+---
+title: "BIOS 入門 06：BIOS 與 Driver 的分工"
+description: "為什麼 BIOS 已經能操作 USB，進入 Windows 後仍然需要 Driver？"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 6 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+BIOS 設定畫面已經能用 USB 鍵盤，為什麼進入 Windows 還需要驅動程式？**驅動程式（Driver）是負責讓軟體操作特定硬體的程式。** 作業系統（OS）如 Windows、Linux，會用自己的驅動程式管理裝置；BIOS 則有開機前使用的硬體支援程式。兩邊使用同一個鍵盤，不代表共用同一套程式。
+
+## 同一個硬體，不同階段的工作
+
+開機前，BIOS 提供的鍵盤支援讓你能在設定畫面按方向鍵、選擇開機項目。進入 OS 後，OS 的驅動程式接手處理輸入，還要管理裝置插拔、資料傳輸、電源狀態與錯誤復原。
+
+兩者可能存取同一個控制器，但使用的軟體環境和管理責任不同。硬體不會因為 BIOS 設定過，就永久不能再改。
+
+## Driver 也是程式，由 CPU 執行
+
+應用程式要讀取 USB 隨身碟裡的檔案時，會透過 OS 與多層驅動程式，最後由硬體控制器處理通訊。這些層次分別負責檔案、儲存裝置和 USB 傳輸等工作，合起來常稱為「驅動程式堆疊」。
+
+OS 的驅動程式在權限與硬體規則允許下，可以操作對應暫存器，並不需要每一次都請 BIOS 代勞。
+
+| 程式                     | 主要執行環境              | 典型責任               |
+| ------------------------ | ------------------------- | ---------------------- |
+| BIOS 提供的鍵盤支援      | BIOS 設定畫面             | 讓你能在開機前操作選單 |
+| OS 的鍵盤與 USB 驅動程式 | Windows／Linux 等作業系統 | 處理輸入並持續管理裝置 |
+
+先記住「在哪個環境使用，就需要那個環境的支援」。兩者都是程式，USB 控制器才是實際處理通訊的硬體。
+
+## 動手試試：BIOS 能用，OS 就一定能用嗎？
+
+保持「BIOS 設定畫面」與「BIOS 有鍵盤支援」，把另一組設定改成「OS 缺少適用驅動」：BIOS 畫面的鍵盤仍可用，因為 OS 那組程式此時尚未參與。再切到「作業系統內」，比較缺少與具備適用驅動程式時的結果。
+
+<BiosLab lesson={6} />
+
+這個模型假設硬體正常；選「作業系統內」時，代表 OS 已接手管理，且沒有其他相容性機制代為提供輸入。**驅動程式可能由 OS 內建，不一定需要使用者額外安裝。** 切換是在比較兩個使用環境，不是換 CPU，也不模擬完整交接時序。
+
+<details>
+<summary>補充名詞：文件中的 Firmware Driver 是什麼？</summary>
+
+Firmware 就是韌體，BIOS 是韌體的一種。現代 BIOS／UEFI 中，負責支援特定裝置的程式模組也可稱為 **Firmware Driver（韌體驅動程式）**；上面的「BIOS 提供的鍵盤支援」，就可能由多個這樣的模組一起完成。
+
+UEFI 是現代韌體使用的一套標準介面規範，第 10 課會再區分規範與實作。這裡只要知道：韌體內也可以有 Driver，它不是 OS 專屬名詞，也不是另一顆硬體。[UEFI Driver 說明](https://uefi.org/specs/UEFI/2.10/02_Overview.html)
+
+</details>
+
+<BiosPhotos lesson={6} />
+
+<BiosConcepts lesson={6} />
+
+<details>
+<summary>再深入一點：OS 接手後，BIOS 就全部消失嗎？</summary>
+
+不會。UEFI 將部分韌體服務分成兩類：**Boot Services（開機服務）** 供交接給 OS 之前使用；**Runtime Services（執行期服務）** 則允許 OS 在接手後，依規範繼續呼叫部分功能，例如存取韌體設定資料或重新啟動系統。
+
+開機載入程式（OS Loader，也就是負責載入 OS 的程式）準備交接時，會呼叫 `ExitBootServices()`，通知韌體結束開機服務。**呼叫成功後，不能再使用 Boot Services，但符合規範的 Runtime Services 仍可保留。** 它們不是一般 OS 裝置驅動程式的替代品。[UEFI Runtime Services 規範](https://uefi.org/specs/UEFI/2.11/08_Services_Runtime_Services.html)
+
+</details>
+
+## 記住這三點
+
+- BIOS 與 Driver 都是由 CPU 執行的程式。
+- 兩者都可能操作硬體，但執行環境不同。
+- OS 接手大部分管理，不代表韌體全部消失。
+
+<details>
+  <summary>想一想：Driver 必須透過 BIOS 才能操作 USB 嗎？</summary>
+  <p>
+    不是。OS Driver 可以依 OS
+    與硬體規則存取控制器。部分功能會使用韌體介面，但不是所有操作都必經 BIOS。
+  </p>
+</details>
+
+<BiosLesson lesson={6} />

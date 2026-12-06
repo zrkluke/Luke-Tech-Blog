@@ -1,0 +1,60 @@
+---
+title: "BIOS 入門 05：PCH 在電腦裡做什麼？"
+description: "把 CPU、PCH 與周邊控制器放回同一張圖，理解包含關係與硬體存取路徑。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 5 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+讀 Intel 文件時，常會看到 PCH（Platform Controller Hub，平台控制器中樞）。它不是 BIOS 的另一個名字，也不是執行主 CPU 程式的地方。**PCH 是整合多種周邊控制器的硬體。**
+
+## 把許多控制器放在一起
+
+在典型 Intel 桌上型 PC 架構中，USB 裝置通訊、SPI 晶片通訊，以及 GPIO 通用訊號接腳，都可以由 PCH 中的控制器提供。GPIO 可先理解為讓程式讀取或控制外部高低訊號的接腳，第 7 課再詳談。控制器有各自的設定與狀態暫存器，因此 PCH 文件會列出大量 Register。
+
+可以把 PCH 想成集中許多專門部門的辦公大樓。部門是控制器，設定入口是暫存器；這是包含關係，不是程式呼叫順序。
+
+## 所有硬體都要經過 PCH 嗎？
+
+不是。RAM 通常透過 CPU 內的記憶體控制器存取；部分高速周邊也可以直接連接 CPU。實際哪些功能位於 CPU、PCH 或其他晶片，要看該平台標示元件與連線的方塊圖。
+
+不同產品也可能把更多功能整合在處理器封裝內，或做成包含處理器與多種控制器的系統單晶片（SoC）。因此，本課圖解用來理解分工，不能直接當成所有電腦的實際接線圖。
+
+## 「BIOS 設定 PCH」是什麼意思？
+
+更完整的說法是：CPU 執行 BIOS 指令，透過平台允許的存取機制修改 PCH 內控制器的暫存器，再由控制器完成硬體工作。
+
+<BiosLab lesson={5} />
+
+先猜：CPU 存取 RAM 也需要經過 PCH 嗎？在 RAM 與「PCH 的 USB 裝置」之間切換，觀察亮起的是哪條分支。控制器在 PCH 裡，不代表程式也由 PCH 執行；圖中執行 BIOS 或作業系統程式的始終是 CPU。
+
+<BiosPhotos lesson={5} />
+
+<BiosConcepts lesson={5} />
+
+## 記住這三點
+
+- CPU 執行程式，PCH 整合周邊控制器。
+- PCH 裡的控制器又包含各自的暫存器。
+- 看實際平台時，以該平台的硬體圖與文件為準。
+
+<details>
+  <summary>想一想：BIOS 是 PCH 裡的一個控制器嗎？</summary>
+  <p>
+    不是。BIOS 是程式；PCH 與控制器是硬體。CPU 執行
+    BIOS，才能發出設定硬體的請求。
+  </p>
+</details>
+
+<BiosLesson lesson={5} />

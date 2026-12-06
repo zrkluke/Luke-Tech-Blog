@@ -1,0 +1,95 @@
+---
+import { biosSeries } from "@/data/bios-series";
+interface Props {
+  lesson: number;
+}
+const { lesson } = Astro.props;
+const item = biosSeries[lesson - 1];
+const imagePath = `/images/bios-course/lesson-${String(lesson).padStart(2, "0")}.png`;
+---
+
+<aside class="lesson-note" aria-label="課堂筆記與系列導覽">
+  <h2>一張圖複習這一課</h2>
+  <a href={imagePath} aria-label={`開啟第 ${lesson} 課完整筆記圖片`}>
+    <img
+      src={imagePath}
+      alt={`第 ${lesson} 課：${item.title}。包含實體元件、關係圖、軟體工程師類比與易混淆觀念；完整文字說明見上方文章。`}
+      loading="lazy"
+      width="1024"
+      height="1536"
+    />
+  </a>
+  <a
+    class="download-note"
+    href={imagePath}
+    download={`bios-lesson-${String(lesson).padStart(2, "0")}.png`}
+    >下載本課圖片筆記</a
+  >
+  <p class="note-license">
+    照片經 AI 編排；原始照片、作者與授權見本篇「把名詞對上實物」。筆記衍生圖採 <a
+      href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a
+    >。
+  </p>
+  <details>
+    <summary>BIOS 入門：課程目錄（目前第 {lesson} 課）</summary>
+    <ol>
+      {
+        biosSeries.map((entry) => (
+          <li>
+            <a
+              href={`/posts/${entry.slug}`}
+              aria-current={entry.number === lesson ? "page" : undefined}
+            >
+              {entry.title}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </details>
+  <nav aria-label="前後課程">
+    {
+      lesson > 1 && (
+        <a href={`/posts/${biosSeries[lesson - 2].slug}`}>← 上一課</a>
+      )
+    }
+    {
+      lesson < biosSeries.length && (
+        <a href={`/posts/${biosSeries[lesson].slug}`}>下一課 →</a>
+      )
+    }
+  </nav>
+</aside>
+<style>
+  .lesson-note {
+    margin-top: 2.5rem;
+    border-top: 1px solid #dce4ec;
+    padding-top: 1rem;
+  }
+  .lesson-note img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border: 1px solid #dce4ec;
+  }
+  .download-note {
+    display: inline-block;
+    padding: 0.75rem 0;
+  }
+  summary {
+    cursor: pointer;
+    padding: 0.75rem 0;
+    font-weight: 700;
+  }
+  nav {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1rem;
+  }
+  a:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid #007c92;
+    outline-offset: 4px;
+  }
+</style>

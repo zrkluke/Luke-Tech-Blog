@@ -1,0 +1,525 @@
+---
+import { biosScene } from "@/lib/bios-visuals";
+interface Props {
+  lesson: number;
+}
+const { lesson } = Astro.props;
+const view = biosScene({
+  lesson,
+  scenario: 0,
+  target: "ram",
+  value: 0,
+  ram: 0,
+  led: 0,
+  direction: "output",
+  level: 0,
+  active: false,
+  pressed: false,
+  closed: false,
+  policy: "sleep",
+  board: "A",
+  config: "A",
+});
+const icons = {
+  cpu: "M20 4v8m12-8v8m12-8v8M20 52v8m12-8v8m12-8v8M4 20h8M4 32h8M4 44h8m40-24h8m-8 12h8m-8 12h8M17 12h30a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5ZM22 22h20v20H22Z",
+  ram: "M6 18h52v28H6ZM14 25h8v13h-8Zm14 0h8v13h-8Zm14 0h8v13h-8ZM13 46v7m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7",
+  register:
+    "M12 8h40v48H12ZM20 18h24M20 28h24M20 38h24M20 48h24M30 18v30M4 18h8M4 32h8M4 46h8m40-28h8m-8 14h8m-8 14h8",
+  led: "M20 39V25a12 12 0 0 1 24 0v14ZM18 39h28v5H18Zm8 5v15m12-15v15M6 25h6m40 0h6M10 8l6 6M48 14l6-6M32 2v6",
+  code: "M10 7h31l13 13v37H10ZM40 8v14h13M25 31l-7 7 7 7m14-14 7 7-7 7m-5-16-5 19",
+  disk: "M9 10h46v44H9ZM17 17h30v20H17ZM17 45h5m5 0h5m5 0h10",
+  power: "M32 5v24M20 13a22 22 0 1 0 24 0",
+  clock: "M32 9a23 23 0 1 0 0 46 23 23 0 1 0 0-46ZM32 18v16l12 8",
+  gear: "m27 6-2 8-7 3-7-4-6 10 7 6v7l-7 6 6 10 8-3 6 3 2 7h11l2-7 7-3 7 3 6-10-7-6v-7l7-6-6-10-7 4-7-3-2-8ZM32 23a10 10 0 1 0 0 20 10 10 0 1 0 0-20Z",
+  usb: "M24 5h16v16H24Zm-5 16h26v26L32 59 19 47ZM29 10v5m6-5v5M32 29v14",
+  keyboard:
+    "M5 18h54v30H5ZM13 26h3m6 0h3m6 0h3m6 0h3m6 0h3M13 33h3m6 0h3m6 0h3m6 0h3m6 0h3M17 41h30",
+  pin: "M10 27h44v19H10ZM18 8v19M32 8v19M46 8v19M18 46v12m14-12v12m14-12v12",
+  "wave-high": "M5 53h54M9 48V12M10 39h12V19h36",
+  "wave-low": "M5 53h54M9 48V12M10 19h12v20h36",
+  button: "M9 34h46v17H9ZM18 34V19h28v15M16 51v9m32-9v9M22 11h20",
+  laptop: "M12 10h40v34H12ZM6 44h52l3 9H3Zm18 4h16",
+  "closed-laptop": "M8 38h48l5 10H3ZM20 43h24",
+  moon: "M43 6a25 25 0 1 0 15 37A25 25 0 0 1 43 6ZM49 8h10l-10 13h10",
+  file: "M12 6h27l13 14v38H12ZM38 7v14h13M20 30h24M20 39h24M20 48h17",
+  folder: "M5 15h23l6 7h25v33H5ZM5 22h54",
+};
+---
+
+<section
+  class="scene"
+  data-scene
+  data-layout={view.layout}
+  data-animate="false"
+  aria-label="概念關係圖"
+>
+  <svg class="icon-defs" aria-hidden="true"
+    ><defs
+      >{
+        Object.entries(icons).map(([name, path]) => (
+          <symbol id={`bios-${lesson}-${name}`} viewBox="0 0 64 64">
+            <path d={path} />
+          </symbol>
+        ))
+      }</defs
+    ></svg
+  >
+  <p class="caption" data-caption>{view.caption}</p>
+  <div
+    class="scene-stage"
+    data-graphic
+    role="img"
+    aria-label={view.nodes.map((n) => `${n.title}：${n.value}`).join("；")}
+  >
+    {
+      view.nodes.map((item, i) => (
+        <>
+          {i > 0 && (
+            <div
+              class="connection"
+              data-link={i - 1}
+              data-active={String(view.links[i - 1]?.active ?? false)}
+              data-blocked={String(view.links[i - 1]?.blocked ?? false)}
+              hidden={!view.links[i - 1]}
+              aria-hidden="true"
+              style={`--delay: ${(i - 1) * 0.45}s`}
+            >
+              <span class="link-label" data-link-label>
+                {view.links[i - 1]?.label}
+              </span>
+              <span class="track" />
+              <span class="stop">×</span>
+              <span class="packet" data-packet>
+                {view.links[i - 1]?.packet}
+              </span>
+            </div>
+          )}
+          <div
+            class="device"
+            data-node={i}
+            data-tone={item.tone}
+            data-lit={String(Boolean(item.lit))}
+          >
+            <svg class="device-icon" aria-hidden="true">
+              <use href={`#bios-${lesson}-${item.icon}`} />
+            </svg>
+            <div class="device-copy">
+              <>
+                <strong data-node-title>{item.title}</strong>
+                <span class="value" data-node-value>
+                  {item.value}
+                </span>
+                <small data-node-detail>{item.detail}</small>
+              </>
+              <div class="led-badge" data-badge hidden={!item.badge}>
+                <>
+                  <svg aria-hidden="true">
+                    <use href={`#bios-${lesson}-led`} />
+                  </svg>
+                  <span>{item.badge}</span>
+                </>
+              </div>
+            </div>
+          </div>
+        </>
+      ))
+    }
+  </div>
+</section>
+<style>
+  .scene {
+    container-type: inline-size;
+    margin-top: 1.25rem;
+  }
+  .icon-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+  .caption {
+    margin: 0 0 0.9rem;
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #465d73;
+  }
+  .scene-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr) 48px minmax(
+        0,
+        1fr
+      );
+    align-items: center;
+    gap: 0;
+  }
+  .device {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.6rem;
+    min-width: 0;
+    min-height: 200px;
+    border: 2px solid #aac5df;
+    background: #eef5ff;
+    border-radius: 12px;
+    padding: 1rem 0.55rem;
+    text-align: center;
+  }
+  .device-copy {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .device strong {
+    font-size: 0.95rem;
+    line-height: 1.4;
+    color: #203e5d;
+  }
+  .device .value {
+    font-size: 0.85rem;
+    line-height: 1.6;
+    font-weight: 600;
+    color: #203e5d;
+    overflow-wrap: anywhere;
+  }
+  .device small {
+    font-size: 0.72rem;
+    line-height: 1.6;
+    color: #4f6276;
+    overflow-wrap: anywhere;
+  }
+  .device-icon {
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    color: #386991;
+  }
+  .device[data-tone="success"] {
+    border-color: #7eb9a0;
+    background: #eef9f2;
+  }
+  .device[data-tone="muted"] {
+    border-color: #cfd9e2;
+    background: #f8fafc;
+  }
+  .device[data-tone="muted"] .device-icon {
+    color: #7f91a2;
+  }
+  .device[data-tone="warning"] {
+    border-color: #d7a144;
+    background: #fff5df;
+  }
+  .device[data-tone="warning"] .device-icon {
+    color: #98641e;
+  }
+  .device[data-lit="true"] .device-icon {
+    color: #b97708;
+    filter: drop-shadow(0 0 5px #ffd56b);
+  }
+  .led-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    width: 100%;
+    padding: 0.35rem 0.15rem;
+    border-radius: 6px;
+    background: #e9eef3;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #526575;
+  }
+  .led-badge svg {
+    width: 26px;
+    height: 30px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+  }
+  [data-lit="true"] .led-badge {
+    color: #81520b;
+    background: #ffeb9d;
+    box-shadow: 0 0 12px #f5c04470;
+  }
+  .connection {
+    position: relative;
+    height: 64px;
+    min-width: 0;
+  }
+  .track {
+    position: absolute;
+    left: 3px;
+    right: 3px;
+    top: 39px;
+    height: 2px;
+    background: #d1dce5;
+  }
+  .track::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -4px;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid #9caebb;
+    border-right: 2px solid #9caebb;
+    transform: rotate(45deg);
+  }
+  .link-label {
+    position: absolute;
+    top: 0;
+    left: -4px;
+    right: -4px;
+    font-size: 0.62rem;
+    text-align: center;
+    line-height: 1.4;
+    color: #596e82;
+  }
+  [data-active="true"] .track {
+    background: #2a80af;
+  }
+  [data-active="true"] .track::after {
+    border-color: #2a80af;
+  }
+  .stop {
+    display: none;
+    position: absolute;
+    top: 26px;
+    left: calc(50% - 11px);
+    width: 22px;
+    line-height: 24px;
+    text-align: center;
+    color: #9e5912;
+    background: #fff5df;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  [data-blocked="true"] .stop {
+    display: block;
+  }
+  [data-blocked="true"] .track {
+    background: #d7a144;
+  }
+  [data-blocked="true"] .track::after {
+    display: none;
+  }
+  .packet {
+    opacity: 0;
+    position: absolute;
+    left: -6px;
+    top: 27px;
+    z-index: 1;
+    min-width: 23px;
+    height: 25px;
+    text-align: center;
+    border: 1px solid #2a80af;
+    border-radius: 6px;
+    font: bold 14px/23px monospace;
+    color: #145d83;
+    background: #fff;
+  }
+  [data-animate="true"] [data-active="true"] .packet {
+    animation: signal 1s ease-in-out var(--delay) both;
+  }
+  [data-animate="true"] .device[data-tone="warning"] {
+    animation: notice 0.45s ease-out;
+  }
+  @keyframes signal {
+    from {
+      left: -8px;
+      opacity: 0;
+    }
+    15%,
+    80% {
+      opacity: 1;
+    }
+    to {
+      left: calc(100% - 15px);
+      opacity: 0;
+    }
+  }
+  @keyframes down {
+    from {
+      top: 0;
+      opacity: 0;
+    }
+    15%,
+    80% {
+      opacity: 1;
+    }
+    to {
+      top: calc(100% - 12px);
+      opacity: 0;
+    }
+  }
+  @keyframes notice {
+    50% {
+      box-shadow: 0 0 0 4px #edc87765;
+    }
+  }
+  [hidden] {
+    display: none !important;
+  }
+  [data-layout="branches"] .scene-stage {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 1rem;
+  }
+  [data-layout="branches"] [data-node="0"] {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    flex-direction: row;
+    justify-content: center;
+    min-height: 100px;
+    gap: 1rem;
+  }
+  [data-layout="branches"] [data-link="0"] {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  [data-layout="branches"] [data-link="1"] {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  [data-layout="branches"] [data-node="1"] {
+    grid-column: 1;
+    grid-row: 3;
+  }
+  [data-layout="branches"] [data-node="2"] {
+    grid-column: 2;
+    grid-row: 3;
+  }
+  [data-layout="branches"] .device {
+    align-self: stretch;
+  }
+  [data-layout="branches"] .connection {
+    height: 55px;
+  }
+  [data-layout="branches"] .track {
+    left: 50%;
+    right: auto;
+    top: 3px;
+    bottom: 3px;
+    width: 2px;
+    height: auto;
+  }
+  [data-layout="branches"] .track::after {
+    top: auto;
+    bottom: 0;
+    right: -3px;
+    transform: rotate(135deg);
+  }
+  [data-layout="branches"] .link-label {
+    top: 15px;
+    left: calc(50% + 12px);
+    right: auto;
+    max-width: 50%;
+    font-size: 0.7rem;
+  }
+  [data-layout="branches"] .packet {
+    left: calc(50% - 11px);
+    top: 0;
+  }
+  [data-layout="branches"][data-animate="true"] [data-active="true"] .packet {
+    animation-name: down;
+    animation-delay: 0s;
+  }
+  [data-layout="package"] .scene-stage {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.6rem;
+    border: 2px dashed #a392c2;
+    border-radius: 12px;
+    padding: 0.8rem;
+    background: #f5f0fc;
+  }
+  @container (max-width:430px) {
+    [data-layout="linear"] .scene-stage {
+      grid-template-columns: 1fr;
+    }
+    [data-layout="linear"] .device {
+      flex-direction: row;
+      justify-content: center;
+      min-height: 112px;
+      gap: 0.7rem;
+      text-align: left;
+    }
+    [data-layout="linear"] .device-copy {
+      align-items: flex-start;
+      flex: 1;
+    }
+    .device-icon {
+      width: 46px;
+      height: 46px;
+    }
+    [data-layout="linear"] .connection {
+      height: 49px;
+    }
+    [data-layout="linear"] .track {
+      left: 50%;
+      right: auto;
+      top: 3px;
+      bottom: 3px;
+      width: 2px;
+      height: auto;
+    }
+    [data-layout="linear"] .track::after {
+      top: auto;
+      bottom: 0;
+      right: -3px;
+      transform: rotate(135deg);
+    }
+    [data-layout="linear"] .link-label {
+      top: 14px;
+      left: calc(50% + 14px);
+      right: auto;
+      font-size: 0.72rem;
+    }
+    [data-layout="linear"] .packet {
+      left: calc(50% - 11px);
+      top: 0;
+    }
+    [data-layout="linear"] .stop {
+      top: 13px;
+    }
+    [data-layout="linear"][data-animate="true"] [data-active="true"] .packet {
+      animation-name: down;
+    }
+    [data-layout="branches"] .scene-stage {
+      column-gap: 0.5rem;
+    }
+    [data-layout="branches"] .device {
+      padding: 0.7rem 0.3rem;
+    }
+    [data-layout="branches"] .device strong {
+      font-size: 0.85rem;
+    }
+    [data-layout="branches"] .device .value {
+      font-size: 0.8rem;
+    }
+    [data-layout="branches"] .link-label {
+      left: calc(50% + 7px);
+      font-size: 0.65rem;
+    }
+    [data-layout="package"] .scene-stage {
+      grid-template-columns: 1fr;
+    }
+    [data-layout="package"] .device {
+      min-height: 100px;
+      flex-direction: row;
+      text-align: left;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .packet,
+    .device {
+      animation: none !important;
+    }
+  }
+</style>

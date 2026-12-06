@@ -1,0 +1,66 @@
+---
+title: "BIOS 入門 01：電腦是如何運作的？"
+description: "用辦公桌與文件櫃的比喻，分清 CPU、RAM、SSD，理解程式真正由誰執行。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 1 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+把一個程式存進 SSD，它就會自己開始工作嗎？不會。**程式是一串指令，真正執行指令的是 CPU。** 這也是理解 BIOS 的第一個起點。
+
+先把 BIOS 理解成電腦開機時準備硬體的一套程式；它屬於「韌體（Firmware）」——為硬體提供底層控制功能的程式。下一課再說明它存在哪裡、如何開始工作。
+
+## 先認識三個角色
+
+想像一間辦公室：CPU 是做事的員工，RAM 是攤開資料的辦公桌，SSD 則是長期保存文件的櫃子。
+
+| 角色              | 做什麼                   | 斷電之後                                           |
+| ----------------- | ------------------------ | -------------------------------------------------- |
+| CPU（中央處理器） | 取得並執行指令、進行運算 | 停止工作                                           |
+| RAM（主記憶體）   | 暫存工作中的程式與資料   | 一般電腦採用的 DRAM 記憶體，斷電後內容不再可靠保留 |
+| SSD（固態硬碟）   | 長期保存程式與檔案       | 資料仍可保存                                       |
+
+辦公桌大，不代表員工一定做得更快；文件櫃大，也不代表桌面變大。三種硬體解決的問題不同。
+
+## 一個加法，誰負責算？
+
+假設程式要算 `10 + 20`。一般應用程式會先從儲存裝置載入 RAM，再由 CPU 取得指令並運算，結果才成為 30。
+
+OS 是作業系統（Operating System），例如 Windows、Linux，負責管理硬體資源並提供程式執行環境。本課先省略 OS 如何載入程式、處理器如何加速資料存取等細節。重點是：**SSD 保存程式、RAM 提供工作空間、CPU 執行程式。** Windows、瀏覽器與 BIOS 都遵守「指令需要處理器執行」這個原則。
+
+## 動手試試：保存、載入與執行
+
+點選下方三個步驟，或按「播放完整流程」，看程式副本從 SSD 載入 RAM，再由 CPU 取得指令並算出 30。留意 SSD 上的原始檔案一直都在。
+
+<BiosLab lesson={1} />
+
+<BiosPhotos lesson={1} />
+
+<BiosConcepts lesson={1} />
+
+## 記住這三點
+
+- CPU 本身就能執行機器指令，不需要先有 Windows。
+- RAM 與 SSD 的用途、斷電保存特性不同。
+- 程式已存好，不等於程式已執行。
+
+<details>
+  <summary>想一想：沒有 OS，CPU 還能執行程式嗎？</summary>
+  <p>
+    可以。CPU 能執行指令，但仍需要硬體提供適當的啟動條件與指令來源。下一課就用
+    BIOS 解釋這個起點。
+  </p>
+</details>
+
+<BiosLesson lesson={1} />

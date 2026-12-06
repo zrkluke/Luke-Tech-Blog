@@ -1,0 +1,92 @@
+---
+title: "BIOS 入門 12：Module、Library、Package"
+description: "用熟悉的軟體工程觀念閱讀 EDK2，再把注意力放回執行階段與硬體依賴。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosDiagram from "@/components/BiosDiagram.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 12 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+打開一份 BIOS 原始碼專案（Codebase），最容易被大量資料夾嚇到。這裡以 EDK2 這套開源韌體開發環境為例，先不用讀完所有程式。**辨認模組（Module）、函式庫（Library）、套件（Package）的職責，就能開始建立閱讀方向。**
+
+## 三個概念，並非三層硬體
+
+| 名詞    | 先怎麼理解             | 例子                                        |
+| ------- | ---------------------- | ------------------------------------------- |
+| Module  | 具有特定功能的程式單位 | GPIO 初始化模組                             |
+| Library | 可重用的函式實作       | 讀寫 MMIO 的函式                            |
+| Package | 組織程式碼、介面與資源 | MdePkg，EDK2 中提供許多共用介面與資源的套件 |
+
+Package 是開發階段的組織單位，通常有 `.dec` 檔案宣告套件資訊與對外資源；可以先把它當成套件提供什麼內容的說明清單。Package 不是 CPU 開機時要去執行的資料夾，也不包含實體 PCH 或 GPIO 晶片。
+
+## Library 何時進入 Module？
+
+在 EDK2 中，Library 的實作通常會在建置時連結進使用它的 Module。兩個 Module 使用同一份 Library 原始碼，不代表執行時一定共用同一份程式或全域狀態。
+
+Module 可以使用其他 Package 提供的 Library；Package 也不必同時包含所有類型。因此不要硬背成固定的三層樹狀關係。
+
+## 對照同一份程式：放在哪裡、連到哪裡、由誰執行
+
+<BiosDiagram lesson={12} />
+
+以兩個 Module 使用同一份 Library 為例，把三個視角放在一起：
+
+| 視角       | 你看到的關係                                     | 不能直接推論的事                                 |
+| ---------- | ------------------------------------------------ | ------------------------------------------------ |
+| 原始碼組織 | Package 宣告介面、組織 Module／Library 等資源    | 放在同一個 Package，不等於一起執行               |
+| 建置與連結 | Library 實作分別連結進 Module A、Module B 的成品 | 共用原始碼，不等於執行時共用一份全域變數         |
+| 執行       | CPU 在適當階段執行 Module，呼叫已連結的函式      | 成功編入映像，不等於已經執行，也不保證硬體已就緒 |
+
+**Library 原始碼 → 分別連結進 A 與 B → 各自成為 Module 成品的一部分。** 這裡描述的是典型靜態連結，不是開機後才載入一個共用背景服務；圖中的 Package 也只是組織示意，不要求每個 Package 都包含全部類型。
+
+## 有軟體背景，接下來該看什麼？
+
+`MmioWrite32()` 是 **IoLib（收集硬體輸入／輸出讀寫函式的函式庫）** 提供的介面之一；但讀懂函式名稱還不夠。假設專案有名為 `GpioInitPei` 與 `GpioInitDxe` 的模組，名稱是在提示「GPIO 初始化」與「PEI／DXE 開機階段」。仍要查程式與設定，確認實際在哪個階段執行、當時 RAM、電源與目標裝置準備好了嗎？
+
+模組化與重用概念可以沿用既有經驗。真正值得補的是韌體執行環境、模組依賴與初始化時序。
+
+<BiosPhotos lesson={12} />
+
+<BiosConcepts lesson={12} />
+
+<details>
+<summary>再深入一點：遇到 INF、DEC、DSC、FDF，先看哪個？</summary>
+
+| 檔案 | 回答的問題                                      |
+| ---- | ----------------------------------------------- |
+| INF  | 這個 Module／Library 用哪些原始碼與相依項目？   |
+| DEC  | 這個 Package 對外宣告哪些介面與資源？           |
+| DSC  | 這個平台要建置哪些模組、選用哪些 Library 實作？ |
+| FDF  | 建置出的二進位如何放入韌體映像？                |
+
+**Library Class 是「需要哪組函式介面」的宣告；Library Instance 是「實際採用哪份程式碼」的實作。** 例如模組需要 `DebugLib` 提供的除錯訊息介面，平台再選擇把訊息輸出到哪裡的實作。
+
+這像是在建置時完成依賴注入：先說需要什麼介面，再由平台指定實作；不能想成程式啟動後才任意下載外掛。查函式實作時，除了函式名稱，也要看平台 DSC 的選擇與覆寫。[EDK2 建置檔案說明](https://www.tianocore.org/tianocore-wiki.github.io/build-tooling/build-workflows/build_description_files.html)、[DSC 與 FDF 的分工](https://tianocore-docs.github.io/edk2-DscSpecification/release-1.28/edk2-DscSpecification-release-1.28.pdf)
+
+</details>
+
+## 記住這三點
+
+- Package 組織資源，本身不是執行單位。
+- Library 實作通常連結進 Module。
+- CPU 執行建置後的程式，再存取硬體。
+
+<details>
+  <summary>想一想：三個 Module 都要讀寫 GPIO，應該複製三份程式嗎？</summary>
+  <p>
+    通常先整理可重用的函式與介面，再由各 Module
+    使用；但仍要分別確認執行階段、依賴與硬體條件。重用原始碼不等於可以忽略時序。
+  </p>
+</details>
+
+<BiosLesson lesson={12} />

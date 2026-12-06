@@ -1,0 +1,559 @@
+---
+import { scenarios } from "@/data/bios-scenarios";
+import BiosProgramFlow from "./BiosProgramFlow.astro";
+import BiosDiagram from "./BiosDiagram.astro";
+import BiosBootFlow from "./BiosBootFlow.astro";
+import BiosChoices from "./BiosChoices.astro";
+interface Props {
+  lesson: number;
+}
+const { lesson } = Astro.props;
+const scenario = scenarios[lesson];
+---
+
+{
+  lesson === 1 ? (
+    <BiosProgramFlow />
+  ) : lesson === 8 ? (
+    <div class="boot-lab">
+      <BiosBootFlow />
+    </div>
+  ) : (
+    <bios-lab data-lesson={lesson}>
+      <div class="lab-heading">
+        <>
+          <span>互動小實驗 · {String(lesson).padStart(2, "0")}</span>
+          <button type="button" data-action="reset">
+            重設
+          </button>
+        </>
+      </div>
+      <p class="lab-hint">
+        點選選項就會立即更新圖示與動畫。此處為教學模擬，不會操作你的硬體。
+      </p>
+      <div class="controls">
+        {scenario && (
+          <BiosChoices
+            name="scenario"
+            label={scenario.label}
+            options={scenario.options.map(([label], i) => [String(i), label])}
+          />
+        )}
+        {lesson === 3 && (
+          <div class="write-group">
+            <strong>
+              同樣的值，分別寫入一般設定（RW）與寫 1 清除的事件欄位（W1C）
+            </strong>
+            <small>
+              初始兩者皆為 1：LED 開啟，硬體事件已發生。重設會恢復這個起點。
+            </small>
+            <div class="write-buttons">
+              {[0, 1].map((value) => (
+                <button type="button" data-register-write={value}>
+                  兩個欄位各寫入 {value}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+        {lesson === 4 && (
+          <>
+            <div class="write-options">
+              {[
+                ["ram", "RAM", "0x1008 · 一般資料"],
+                ["led", "LED 暫存器", "0x2000 · 裝置介面"],
+              ].map(([target, title, detail]) => (
+                <div class="write-group" role="group" aria-label={title}>
+                  <strong>{title}</strong>
+                  <small>{detail}</small>
+                  <div class="write-buttons">
+                    {[0, 1].map((value) => (
+                      <button
+                        type="button"
+                        data-write-target={target}
+                        data-write-value={value}
+                        aria-label={`${title} 寫入 ${value}`}
+                        aria-pressed={value === 0 ? "true" : "false"}
+                      >
+                        寫入 {value}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+        {lesson === 6 && (
+          <>
+            <div>
+              <BiosChoices
+                name="firmwareDriver"
+                label="BIOS 提供的鍵盤支援"
+                options={[
+                  ["present", "BIOS 有鍵盤支援"],
+                  ["missing", "BIOS 缺少鍵盤支援"],
+                ]}
+              />
+              <p class="driver-note" data-driver-note="firmware">
+                目前使用這組支援。
+              </p>
+            </div>
+            <div>
+              <BiosChoices
+                name="osDriver"
+                label="作業系統的驅動程式"
+                options={[
+                  ["present", "OS 有適用驅動"],
+                  ["missing", "OS 缺少適用驅動"],
+                ]}
+              />
+              <p class="driver-note" data-driver-note="os">
+                尚未使用這組設定；切到作業系統內才會影響結果。
+              </p>
+            </div>
+          </>
+        )}
+        {lesson === 7 && (
+          <>
+            <BiosChoices
+              name="direction"
+              label="接腳方向"
+              options={[
+                ["output", "Output · 控制 LED"],
+                ["input", "Input · 讀取按鈕"],
+              ]}
+            />
+            <BiosChoices
+              name="active"
+              label="有效極性"
+              options={[
+                ["1", "High 有效"],
+                ["0", "Low 有效"],
+              ]}
+            />
+            <BiosChoices
+              name="output"
+              label="輸出電位（Output 模式使用）"
+              options={[
+                ["0", "0 · Low"],
+                ["1", "1 · High"],
+              ]}
+            />
+            <label class="check">
+              <input name="pressed" type="checkbox" disabled />
+              外部按鈕按下
+            </label>
+          </>
+        )}
+        {lesson === 9 && (
+          <>
+            <BiosChoices
+              name="lid"
+              label="螢幕狀態"
+              options={[
+                ["open", "打開"],
+                ["closed", "闔上"],
+              ]}
+            />
+            <BiosChoices
+              name="policy"
+              label="OS 闔蓋政策"
+              options={[
+                ["sleep", "睡眠"],
+                ["nothing", "不採取動作"],
+              ]}
+            />
+          </>
+        )}
+        {lesson === 11 && (
+          <>
+            <BiosChoices
+              name="board"
+              label="主機板"
+              options={[
+                ["A", "A 板 · 電源接 GPIO A"],
+                ["C", "B 板 · 電源接 GPIO C"],
+              ]}
+            />
+            <BiosChoices
+              name="config"
+              label="韌體啟用的接腳"
+              options={[
+                ["A", "GPIO A"],
+                ["C", "GPIO C"],
+              ]}
+            />
+          </>
+        )}
+      </div>
+      <BiosDiagram lesson={lesson} />
+      <div class="result" role="status" aria-live="polite" aria-atomic="true">
+        <div class="path" data-path>
+          準備小實驗中
+        </div>
+        <strong data-result>啟用 JavaScript 即可操作。</strong>
+        <p data-explanation>上方文章提供完整概念說明。</p>
+      </div>
+      <noscript>
+        <p>瀏覽器未啟用 JavaScript，仍可閱讀文章與圖片筆記。</p>
+      </noscript>
+    </bios-lab>
+  )
+}
+<script>
+  import { scenarios } from "@/data/bios-scenarios";
+  import {
+    gpio,
+    writeAddress,
+    writeRegisterFields,
+    lidResult,
+    type Bit,
+  } from "@/lib/bios-simulations";
+  import { biosScene, updateBiosScene } from "@/lib/bios-visuals";
+  const initialChoices = {
+    scenario: "0",
+    direction: "output",
+    active: "1",
+    output: "0",
+    lid: "open",
+    policy: "sleep",
+    board: "A",
+    config: "A",
+    target: "ram",
+    value: "0",
+    firmwareDriver: "present",
+    osDriver: "present",
+  };
+  class BiosLab extends HTMLElement {
+    choices: Record<string, string> = { ...initialChoices };
+    state = { ram: 0 as Bit, led: 0 as Bit };
+    registers = { rw: 1 as Bit, event: 1 as Bit };
+    hasWritten = false;
+    connectedCallback() {
+      if (this.dataset.ready) return;
+      this.dataset.ready = "true";
+      this.addEventListener("change", () => this.render("", true));
+      this.addEventListener("click", (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>(
+          "button",
+        );
+        if (!button || button.disabled) return;
+        if (button.dataset.registerWrite !== undefined) {
+          this.choices.value = button.dataset.registerWrite;
+          this.registers = writeRegisterFields(
+            this.registers,
+            Number(this.choices.value) as Bit,
+          );
+          this.hasWritten = true;
+          this.render("", true);
+          return;
+        }
+        if (button.dataset.choice) {
+          this.choices[button.dataset.choice] = button.dataset.choiceValue!;
+          this.render("", true);
+          return;
+        }
+        if (button.dataset.writeTarget) {
+          this.choices.target = button.dataset.writeTarget;
+          this.choices.value = button.dataset.writeValue!;
+          this.state = writeAddress(
+            this.state,
+            this.value("target"),
+            Number(this.value("value")) as Bit,
+          );
+          this.hasWritten = true;
+          this.render(`已寫入 ${this.value("value")}。`, true);
+          return;
+        }
+        const action = button.dataset.action;
+        if (!action) return;
+        if (action === "reset") {
+          this.choices = { ...initialChoices };
+          this.querySelectorAll<HTMLInputElement>(
+            'input[type="checkbox"]',
+          ).forEach((el) => (el.checked = false));
+          this.state = { ram: 0, led: 0 };
+          this.hasWritten = false;
+          this.registers = { rw: 1, event: 1 };
+          this.render();
+          return;
+        }
+      });
+      this.render();
+    }
+    value(name: string) {
+      return this.choices[name] ?? "";
+    }
+    render(message = "", animate = false) {
+      const lesson = Number(this.dataset.lesson);
+      this.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach(
+        (button) => {
+          button.setAttribute(
+            "aria-pressed",
+            String(
+              this.value(button.dataset.choice!) === button.dataset.choiceValue,
+            ),
+          );
+        },
+      );
+      this.querySelectorAll<HTMLButtonElement>("[data-write-target]").forEach(
+        (button) => {
+          const value =
+            button.dataset.writeTarget === "ram"
+              ? this.state.ram
+              : this.state.led;
+          button.setAttribute(
+            "aria-pressed",
+            String(value === Number(button.dataset.writeValue)),
+          );
+        },
+      );
+      let path = "",
+        result = "",
+        explanation = "";
+      const scenario = scenarios[lesson];
+      if (lesson === 3) {
+        path = "CPU 分別寫入 → RW 保存設定 / W1C 依規則清除事件";
+        result = `RW：${this.registers.rw}（LED ${this.registers.rw ? "亮" : "滅"}） · W1C：${this.registers.event}（${this.registers.event ? "事件待處理" : "無待處理事件"}）`;
+        explanation = !this.hasWritten
+          ? "先猜猜：寫入 0 能把兩個欄位都清零嗎？"
+          : this.value("value") === "0"
+            ? "寫 0 會把 RW 設成 0，卻不改變 W1C 的既有狀態。要重新觀察事件仍在的情況，可先重設。"
+            : "同樣寫 1：RW 設成 1；W1C 清成 0。清除的是事件記錄，不是修復事件的原因。此模型省略新事件與同時存取。";
+      } else if (lesson === 6) {
+        const firmware = this.value("scenario") === "0";
+        const available =
+          this.value(firmware ? "firmwareDriver" : "osDriver") === "present";
+        const place = firmware ? "BIOS 設定畫面" : "作業系統內";
+        this.querySelector('[data-driver-note="firmware"]')!.textContent =
+          firmware
+            ? "目前使用這組支援。"
+            : "目前未使用這組設定；切回 BIOS 畫面才會影響結果。";
+        this.querySelector('[data-driver-note="os"]')!.textContent = firmware
+          ? "尚未使用這組設定；切到作業系統內才會影響結果。"
+          : "目前使用這組驅動程式。";
+        path = `${place} → ${available ? (firmware ? "BIOS 的鍵盤支援程式" : "OS 的驅動程式") : "缺少此環境的支援程式"} → 同一個 USB 控制器`;
+        result = `${place}${available ? "可以使用鍵盤" : "無法取得鍵盤輸入"}`;
+        explanation = `${firmware ? "你還沒進入 OS，使用的是 BIOS 提供的鍵盤支援；OS 缺少驅動程式不影響這裡。" : "現在由 OS 的驅動程式處理鍵盤，BIOS 畫面能用不代表 OS 裡也能用。適用驅動也可能由 OS 內建，不一定要另行安裝。"} 此模型假設硬體正常，且沒有其他機制代為提供輸入。`;
+      } else if (scenario) {
+        const choice = scenario.options[Number(this.value("scenario"))];
+        [result, path, explanation] = choice;
+      } else if (lesson === 4) {
+        const target = this.value("target") === "led";
+        path = target
+          ? "CPU → LED 控制器暫存器 → LED"
+          : "CPU → RAM 中的一般變數";
+        result = `RAM 值：${this.state.ram} · LED 暫存器：${this.state.led} · LED ${this.state.led ? "亮" : "滅"}`;
+        explanation = `${message || "直接點選「寫入 0」或「寫入 1」；藍色按鈕代表各自目前的值。"} 此模型以 1 開燈、0 關燈；一般 RAM 寫入不會改變 LED。位址與位元意義僅供示意。`;
+      } else if (lesson === 7) {
+        const direction = this.value("direction");
+        const input = direction === "input";
+        const pressed =
+          this.querySelector<HTMLInputElement>('[name="pressed"]')!;
+        this.querySelectorAll<HTMLButtonElement>(
+          '[data-choice="output"]',
+        ).forEach((button) => (button.disabled = input));
+        pressed.disabled = !input;
+        const value = gpio(
+          direction,
+          Number(this.value("active")) as Bit,
+          Number(this.value("output")) as Bit,
+          pressed.checked,
+        );
+        path = input
+          ? "外部按鈕 → 接腳 → GPIO Controller → CPU 讀取"
+          : "CPU 設定 → GPIO Controller → 接腳 → LED";
+        result = `電位：${value.level}（${value.level ? "High" : "Low"}） · ${input ? `CPU 判斷：${value.active ? "按下" : "未按下"}` : `LED ${value.active ? "亮" : "滅"}`}`;
+        explanation = input
+          ? "按鈕電路依選定的有效極性提供訊號；此示意假設未按下時有適當上拉或下拉，不會浮接。"
+          : "同一個輸出電位，在不同有效極性的電路上，可能有相反效果。";
+      } else if (lesson === 9) {
+        const closed = this.value("lid") === "closed";
+        path = `螢幕${closed ? "闔上" : "打開"} → OS 取得狀態 → 套用政策`;
+        result = lidResult(closed, this.value("policy"));
+        explanation =
+          "同一個闔蓋訊號可以對應不同政策。此處比較條件結果，省略睡眠與喚醒的完整狀態轉換；ACPI 本身不是決策者。";
+      } else if (lesson === 11) {
+        const matched = this.value("board") === this.value("config");
+        path = `韌體設定 GPIO ${this.value("config")} → 主機板電源接在 GPIO ${this.value("board")}`;
+        result = matched
+          ? "設定吻合：裝置取得電源"
+          : "設定不符：裝置沒有取得預期電源";
+        explanation =
+          "共用相同 CPU 不保證接線相同。這個模型只檢查電源腳位，真實平台還要驗證時序、極性和其他條件。";
+      }
+      this.querySelector("[data-path]")!.textContent = path;
+      this.querySelector("[data-result]")!.textContent = result;
+      this.querySelector("[data-explanation]")!.textContent = explanation;
+      const signal = gpio(
+        this.value("direction"),
+        Number(this.value("active")) as Bit,
+        Number(this.value("output")) as Bit,
+        this.querySelector<HTMLInputElement>('[name="pressed"]')?.checked ??
+          false,
+      );
+      updateBiosScene(
+        this,
+        biosScene({
+          ...this.registers,
+          firmwareDriver: this.value("firmwareDriver") === "present",
+          osDriver: this.value("osDriver") === "present",
+          lesson,
+          scenario: Number(this.value("scenario")),
+          target: this.value("target"),
+          value: Number(this.value("value")),
+          ram: this.state.ram,
+          led: this.state.led,
+          direction: this.value("direction"),
+          level: signal.level,
+          active: signal.active,
+          pressed:
+            this.querySelector<HTMLInputElement>('[name="pressed"]')?.checked ??
+            false,
+          closed: this.value("lid") === "closed",
+          policy: this.value("policy"),
+          board: this.value("board"),
+          config: this.value("config"),
+          writeCompleted: this.hasWritten,
+        }),
+        animate,
+      );
+    }
+  }
+  if (!customElements.get("bios-lab"))
+    customElements.define("bios-lab", BiosLab);
+</script>
+<style>
+  bios-lab,
+  .boot-lab {
+    display: block;
+    margin: 1.75rem 0;
+    padding: clamp(1rem, 3vw, 1.5rem);
+    border: 1px solid #b8d5df;
+    border-radius: 12px;
+    background: #f5fafc;
+    color: #17365d;
+    overflow-wrap: anywhere;
+  }
+  .lab-heading {
+    display: flex;
+    gap: 1rem;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: 700;
+  }
+  .lab-hint {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0.75rem 0 1.25rem;
+  }
+  .controls {
+    display: grid;
+    gap: 1rem;
+  }
+  .driver-note {
+    margin: 0.45rem 0 0;
+    color: #475569;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .write-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+    gap: 0.8rem;
+  }
+  .write-group {
+    border: 1px solid #c4d5e5;
+    border-radius: 10px;
+    padding: 0.8rem;
+    background: white;
+  }
+  .write-group strong {
+    color: #17365d;
+  }
+  .write-group small {
+    display: block;
+    margin: 0.35rem 0 0.7rem;
+    color: #526579;
+    font-size: 0.8rem;
+  }
+  .write-buttons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .write-buttons button[aria-pressed="true"] {
+    background: #eaf3ff;
+    color: #104e88;
+    border: 2px solid #2872b8;
+    padding: calc(0.5rem - 1px) calc(0.75rem - 1px);
+    box-shadow: inset 0 -3px #2872b8;
+  }
+  label {
+    display: grid;
+    gap: 0.35rem;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+  button {
+    font: inherit;
+    border: 1px solid #7692a5;
+    border-radius: 6px;
+    min-height: 44px;
+    padding: 0.5rem 0.75rem;
+    background: white;
+    color: #17365d;
+    max-width: 100%;
+  }
+  button {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  button:hover {
+    background: #e1f0f5;
+  }
+  button:focus-visible,
+  input:focus-visible {
+    outline: 3px solid #007c92;
+    outline-offset: 3px;
+  }
+  button:disabled,
+  input:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .check {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    min-height: 44px;
+  }
+  input {
+    width: 20px;
+    height: 20px;
+    accent-color: #007c92;
+  }
+  .result {
+    margin-top: 1.25rem;
+    background: #fff;
+    border-left: 4px solid #168397;
+    padding: 1rem;
+    border-radius: 4px;
+  }
+  .path {
+    font-size: 0.9rem;
+    line-height: 1.8;
+    color: #475569;
+    margin-bottom: 0.7rem;
+  }
+  .result strong {
+    font-size: 1.1rem;
+    color: #17365d;
+  }
+  .result p {
+    color: #475569;
+    font-size: 0.9rem;
+    margin: 0.7rem 0 0;
+  }
+</style>

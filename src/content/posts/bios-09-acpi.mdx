@@ -1,0 +1,73 @@
+---
+title: "BIOS 入門 09：ACPI：讓 OS 理解平台"
+description: "用闔上筆電螢幕的例子，理解 ACPI 提供資訊、OS 決定策略的分工。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 9 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+兩台筆電可以裝同一版 Windows，主機板接線與電源設計卻不同。OS 如何知道這些差異？**ACPI 提供標準介面，讓韌體描述平台資訊與操作方式。**
+
+## ACPI 是契約，不是一顆晶片
+
+ACPI 是 Advanced Configuration and Power Interface。可以先把它理解成韌體與 OS 共同遵守的介面契約，而不是另一個硬體控制器。
+
+韌體會提供 **ACPI 資料表（ACPI Tables）**，相當於交給 OS 的平台描述資料，說明部分裝置、資源與電源管理資訊。其中某些表格也包含供 OS 解讀並執行的操作方法，不只是靜態清單。
+
+## 相同事件，為什麼有不同結果？
+
+以闔上筆電螢幕為例，感測器偵測狀態，平台透過相關硬體與 ACPI 介面讓 OS 得知變化。OS 再依電源政策決定要睡眠，還是繼續運作。
+
+**知道「螢幕闔上」和決定「進入睡眠」，是兩件事。** 實際事件可能透過 GPIO，或由 EC（Embedded Controller，嵌入式控制器）協助處理。EC 是筆電中常用來管理按鍵、電源等工作的小型控制器；實際分工依設計而異，不應把所有筆電都畫成同一條電路。
+
+## 動手試試：改政策，不改硬體事件
+
+先選「闔上」，只切換 OS 政策：同一個闔蓋訊號，一定會睡眠嗎？再保持「不採取動作」，切換打開／闔上。觀察訊號可以改變，結果卻不一定改變，因為 OS 還要依政策決定如何回應。
+
+<BiosLab lesson={9} />
+
+這裡展示事件與政策的關係，沒有模擬真實睡眠進出時序或喚醒條件。
+
+## ACPI 不會取代所有 Driver
+
+OS 仍需要驅動程式操作與管理裝置。不是每次讀寫 USB 控制器，都必須繞經 ACPI。它是重要的合作介面之一，不是所有硬體操作的唯一通道。
+
+<BiosPhotos lesson={9} />
+
+<BiosConcepts lesson={9} />
+
+<details>
+<summary>再深入一點：ACPI 不只是設定表</summary>
+
+ACPI 的「控制方法」是描述特定操作的小段程式。工程師可以用 **ASL（ACPI Source Language，ACPI 原始碼語言）** 撰寫，再編譯成 **AML（ACPI Machine Language，供 ACPI 解譯器處理的位元組碼）**。OS 裡的 ACPI 解譯器負責讀懂並執行這些操作。因此它比靜態 JSON 設定更有行為能力，但不等於把整份 BIOS 原始碼交給 OS 執行。[ASL 與 AML 的關係](https://uefi.org/specs/ACPI/6.5/Frontmatter/Overview.html)
+
+以闔蓋為例，平台提供事件與狀態資訊，OS 再套用「睡眠」或「保持運作」等政策。先區分資訊、方法與政策，才不會把所有反應都歸因於 BIOS。[ACPI 硬體與軟體介面說明](https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/04_ACPI_Hardware_Specification/ACPI_Hardware_Specification.html)
+
+</details>
+
+## 記住這三點
+
+- ACPI 是規範，不是硬體或獨立應用程式。
+- 韌體提供平台描述與相關操作方法。
+- OS 會依政策處理事件；相同訊號可以有不同結果。
+
+<details>
+  <summary>想一想：闔蓋後沒有睡眠，必然是 BIOS 壞了嗎？</summary>
+  <p>
+    不是。還需要分別確認硬體事件、ACPI 描述與通知、OS
+    電源政策等環節。政策設為不動作時，保持運作可能正是預期結果。
+  </p>
+</details>
+
+<BiosLesson lesson={9} />

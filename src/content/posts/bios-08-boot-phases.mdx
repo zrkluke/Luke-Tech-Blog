@@ -1,0 +1,76 @@
+---
+title: "BIOS 入門 08：BIOS 為什麼分階段開機？"
+description: "從 RAM 尚未就緒到 OS 啟動，理解 SEC、PEI、DXE、BDS 與硬體依賴順序。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 8 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+一般程式開始執行時，已經有可用的記憶體。但 BIOS 的早期工作，正是把這些條件建立起來。**資源需要逐步就緒，所以初始化也必須分階段。**
+
+## 先有小工作空間，再準備大工作空間
+
+主 CPU 開始執行早期韌體時，主記憶體所用的 DRAM 通常尚未完成初始化。CPU 快取是處理器內用來快速存取資料的小容量儲存空間；部分 Intel 平台可以暫時利用這類資源，先完成必要的早期工作。
+
+這不代表「沒有 RAM 就不能執行任何指令」，也不代表早期可以像一般應用程式一樣任意配置大量記憶體。
+
+## 先掌握四個階段的目的
+
+PI（Platform Initialization，平台初始化）是一套描述韌體如何逐步準備硬體與執行環境的規範。下表是常見的階段名稱，先對上工作內容，不必先背英文全名。「模組」則是分工處理特定功能的一段程式。
+
+| 階段 | 先記住的任務                 |
+| ---- | ---------------------------- |
+| SEC  | 建立最初的執行環境           |
+| PEI  | 早期初始化，建立可用主記憶體 |
+| DXE  | 初始化更多硬體，提供開機服務 |
+| BDS  | 選擇並啟動開機項目           |
+
+這是典型 PI 架構的簡化主線，並非所有平台的唯一流程。PEI 建立主記憶體，讓後續 DXE 得以工作，是重要的資源轉折。[PI 規範說明](https://uefi.org/specs/PI/1.8/V2_Overview.html)
+
+## 動手試試：主記憶體何時能用？
+
+先按「播放開機流程」，觀察 SEC、PEI、DXE、BDS 如何逐步建立資源，特別留意主記憶體何時就緒。
+
+<BiosLab lesson={8} />
+
+觀察 PEI 完成前後的差異：早期只有有限工作空間，建立主記憶體後，DXE 才能使用較完整的資源載入更多模組。重點是每個階段建立了哪些條件，而不是背熟四個縮寫。
+
+<BiosPhotos lesson={8} />
+
+<BiosConcepts lesson={8} />
+
+<details>
+<summary>再深入一點：暫時記憶體與 HOB 是什麼？</summary>
+
+把 CPU 快取暫時用作記憶體的機制，常稱為 **Cache-as-RAM**。它可提供有限的工作空間，例如堆疊（stack，用來保存函式呼叫時的暫存資料）；主記憶體就緒後，再搬移必要資料。**PEI 並不是完全不能配置記憶體**，而是可用資源與服務受到階段限制，不能直接套用一般應用程式的假設。[PI 記憶體服務](https://uefi.org/specs/PI/1.8/V1_Services_PEI.html)
+
+PEI 也會用 **HOB（Hand-Off Block）** 把已發現的記憶體等資訊交給 DXE。可以把它想成初始化階段之間的「交接資料」，不是另一個在背景運作的服務。[PI 階段概覽](https://uefi.org/specs/PI/1.8/V1_Overview.html)
+
+</details>
+
+## 記住這三點
+
+- 開機階段描述程式與資源狀態，不是四顆晶片。
+- 大量記憶體需求通常要等 RAM 就緒。
+- 程式邏輯正確，執行時機錯誤，仍可能失敗。
+
+<details>
+  <summary>想一想：需要大量記憶體的功能應該越早跑越好嗎？</summary>
+  <p>
+    不是。先確認主記憶體與其他依賴是否已就緒；通常在 DXE 比 RAM
+    尚未初始化的早期環境更合適。
+  </p>
+</details>
+
+<BiosLesson lesson={8} />

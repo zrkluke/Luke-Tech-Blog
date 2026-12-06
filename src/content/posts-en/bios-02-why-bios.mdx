@@ -1,0 +1,63 @@
+---
+title: "BIOS Fundamentals 02: Why Does a Computer Need BIOS?"
+description: "See how firmware begins executing and prepares hardware before the OS can start."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 2. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+When a computer first powers on, its main memory and operating system are still being prepared. BIOS helps establish the hardware environment required to boot.
+
+## Where do the first instructions come from?
+
+On a typical PC, reset puts the CPU into a defined starting state. When reset is released, the CPU fetches instructions from an architecture-defined starting location. The platform makes the initial firmware instructions accessible there.
+
+The firmware commonly resides in **SPI flash**. Flash is memory that retains its contents without power. SPI is a communication interface used to exchange data with the chip. In everyday speech, a “BIOS chip” usually refers to the chip that stores the firmware. The CPU executes the firmware instructions.
+
+## Connected hardware still needs preparation
+
+A memory controller is the hardware circuit that coordinates data transfer between the CPU and RAM. The platform has to configure the controller and set and calibrate signal timing for reliable reads and writes. This preparation is called initialization. Memory training refers to the calibration process.
+
+A simplified boot flow is **CPU runs BIOS → BIOS prepares RAM and other required hardware → bootloader starts → OS loads**. The bootloader is a program that loads the OS and passes control to it.
+
+## Compare two reasons a system cannot reach the OS
+
+The [boot demo](/posts/bios-02-why-bios#動手試試拿掉-ssd-會怎樣) models booting from a local drive. With no usable boot drive, the working firmware can still initialize hardware and may show its setup screen. If essential firmware is corrupted, the process can fail much earlier. Recovery options depend on the platform.
+
+## A software engineer's view
+
+BIOS is part of the earliest system preparation. It establishes conditions that later software needs, well before an OS startup script could run. Some early firmware can run before a full copy has been loaded into RAM.
+
+## Check your understanding
+
+Why might the BIOS setup screen still appear after removing the SSD? The firmware lives in flash separately from the SSD. The CPU can run the firmware when the required hardware is working, but it cannot load the OS from the removed drive.
+
+## See the physical parts
+
+![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+
+The metal lid covers the processor. Firmware storage is a separate component.
+
+© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
+
+![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
+
+Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
+
+© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-02.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-01-computer-basics) · [Next lesson →](/en/posts/bios-03-controllers-registers)

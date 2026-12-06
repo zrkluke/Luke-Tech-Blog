@@ -1,0 +1,71 @@
+---
+title: "BIOS Fundamentals 04: MMIO and Hardware Addresses"
+description: "Write the same value to two addresses and compare a RAM update with an LED change."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 4. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+The CPU needs a way to locate the controller registers it can use. One solution assigns some physical addresses to devices. A **physical address space** is the range of addresses available for this purpose, and **mapping** establishes which target each address reaches.
+
+## An address can point to a device
+
+In this fictional system, `0x1008` reaches RAM and `0x2000` reaches the LED controller register. The prefix `0x` indicates hexadecimal notation. The platform routes each request according to its address. Writing 1 to RAM changes ordinary data. Writing 1 to this register turns on the LED because that is how the controller defines the value.
+
+## Memory-mapped I/O
+
+**Memory-mapped input/output (MMIO)** lets software access a device through addresses in the memory address space. EDK2, an open-source firmware development toolkit covered in lesson 10, supplies functions such as this one.
+
+```c
+// Fictional address for illustration.
+MmioWrite32(0x2000, 1);
+```
+
+The function writes the value 1 using a 32-bit access. For actual hardware, check the address, width, bit definitions, and permissions.
+
+## Follow both writes
+
+In the [MMIO demo](/posts/bios-04-mmio#動手試試相同數值不同結果), write 1 to the LED register and then write 0 to RAM. RAM changes while the LED stays lit. Each target holds its own state. This is like sending the same value to different API endpoints, although the routing here is a hardware mechanism.
+
+<details>
+<summary>Base address, offset, and width</summary>
+
+Documentation often gives a controller base address and a register offset. A fictional base of `0x2000` plus an offset of `0x10` gives `0x2010`. Use the documented width as well.
+
+An I/O port is a separate access mechanism that identifies devices by a port number. EDK2 groups I/O functions in IoLib. Functions such as `IoRead*` and `IoWrite*` access ports. Consult the hardware interface before deciding how to use a numeric address. [EDK2 IoLib interface](https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Library/IoLib.h)
+
+</details>
+
+## Check your understanding
+
+What does `MmioWrite32(0x3000, 1)` do? The answer depends on the platform's mapping and the register's documented behavior.
+
+## See the physical parts
+
+![RAM: DDR4 memory module](/images/bios-course/photos/ram.jpg)
+
+DDR4 is a memory standard. The red cover in the photo is a heat spreader. The module provides working memory for running programs.
+
+© ElooKoN · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](<https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg>)
+
+![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+
+The photo shows the chip package on a motherboard. The controllers are inside the package.
+
+© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-04.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-03-controllers-registers) · [Next lesson →](/en/posts/bios-05-pch)

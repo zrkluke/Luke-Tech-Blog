@@ -1,0 +1,76 @@
+---
+title: "BIOS 入門 03：程式如何控制硬體？"
+description: "從 LED 的亮滅理解 Controller 與 Register，分清硬體設定和普通程式變數。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 3 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+LED 是發光二極體，可以先想成主機板上的小指示燈。在程式裡寫下 `led = 1`，燈就會亮嗎？通常不會。這只是在改變程式資料。**要讓外部硬體改變行為，還需要操作正確的硬體介面。**
+
+## CPU 不必包辦所有電氣細節
+
+**控制器（Controller）** 是專門負責某種功能的硬體電路，可以整合在其他晶片內，不一定獨立成一顆晶片。例如 USB 控制器處理 USB 裝置通訊，記憶體控制器則協調 RAM 讀寫。
+
+CPU 執行程式，把需要的設定交給控制器；控制器再依自己的硬體邏輯工作。
+
+## 暫存器是控制器的設定與狀態入口
+
+這一課的 Register 指的是**硬體控制器的暫存器**：程式可透過它讀取狀態、修改設定或下達命令。它不同於 CPU 內部用來暫放運算資料的暫存器，讀寫行為由控制器的硬體規格決定。
+
+想像一個簡化的 LED 控制器：規格約定寫入 1 開燈、寫入 0 關燈。CPU 寫入這個硬體暫存器後，控制器才改變 LED 狀態。
+
+不要把「Register 像小型儲存單元」理解成每個暫存器都能任意讀寫。有些唯讀，有些寫入會觸發動作，甚至讀取也有副作用。
+
+## 動手試試：寫入 1，為什麼反而變成 0？
+
+一個位元（bit）只能是 0 或 1；暫存器裡具有特定用途的一個或多個位元，稱為「欄位」。以下比較兩個各只有一個位元的假想欄位：
+
+- **一般設定欄位（RW，Read/Write，可讀寫）**：控制 LED，寫多少就存多少。
+- **寫 1 清除的事件欄位（W1C，Write 1 to Clear）**：像「有事件待處理」的記號，硬體在事件發生時設成 1；軟體寫 1 清除記號，寫 0 則保持原狀。
+
+起點都是 1。先猜「寫入 0」是否會讓兩邊都變成 0，再點選驗證；接著重設並寫入 1，比較結果。每次點選會分別寫入兩個欄位，方便同時觀察，不代表真實硬體能用一次寫入操作兩個暫存器。
+
+<BiosLab lesson={3} />
+
+清除事件記錄，不代表事件原因已修復。這個模型只比較欄位規則，省略新事件、混合欄位與同時存取；實務仍以硬體規格為準。[Intel W1C 欄位實例](https://edc.intel.com/content/www/us/en/design/publications/core-ultra-p200s-series-processors-soc-i-o-registers/tco1-sts-register-tsts1-offset-4/)
+
+<BiosPhotos lesson={3} />
+
+<BiosConcepts lesson={3} />
+
+<details>
+<summary>再深入一點：為什麼「讀出來、改一個 bit、寫回去」可能出錯？</summary>
+
+除了上面的 RW、W1C，還有 **RO（Read Only，唯讀）**，代表程式只能讀取。假設一個純 W1C 狀態欄位讀到二進位 `1010`：位元從右邊起編為 bit 0、bit 1、bit 2、bit 3。要只清除 bit 1，應按規格寫入 `0010`；若把 `1010` 原樣寫回，bit 3 的事件也會被清除。
+
+所以「先讀、修改、再寫回」（read-modify-write）並不是通用解法。還要確認哪些是不能任意改動的保留位元，以及一次應讀寫多少位元，也就是存取寬度。混合 RW／W1C 的暫存器尤其不能照普通變數處理。[Intel 寫 1 清除的實例](https://edc.intel.com/content/www/us/en/design/publications/core-ultra-p200s-series-processors-soc-i-o-registers/tco1-sts-register-tsts1-offset-4/)
+
+</details>
+
+## 記住這三點
+
+- CPU 執行程式，控制器處理特定硬體工作。
+- 普通變數與硬體暫存器不是同一回事。
+- 寫入數值的效果，必須依暫存器規格判斷。
+
+<details>
+  <summary>想一想：所有暫存器寫入 1 都會開燈嗎？</summary>
+  <p>
+    不會。開燈只是這個假想控制器的約定。同一個 1
+    在不同暫存器，可能代表啟動、清除狀態，或其他含義。
+  </p>
+</details>
+
+<BiosLesson lesson={3} />

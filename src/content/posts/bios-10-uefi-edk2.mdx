@@ -1,0 +1,71 @@
+---
+title: "BIOS 入門 10：UEFI 與 EDK2 差在哪？"
+description: "用規範、開發環境與成品三個層次，理解 UEFI、EDK2 和 BIOS Image。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosDiagram from "@/components/BiosDiagram.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 10 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+UEFI、EDK2、BIOS 常一起出現，卻不是同一層的東西。**UEFI 定義介面，EDK2 提供開發環境，最後建置出的韌體映像才是成品。**
+
+## 規範與實作分開看
+
+UEFI 是 Unified Extensible Firmware Interface，常譯為統一可延伸韌體介面。它定義韌體提供的標準介面與服務，讓 OS 開機程式等軟體能以共同方式取得資訊、使用服務。
+
+就像兩個服務都遵守同一份 API 契約，不代表它們一定使用同一套原始碼。符合 UEFI 的韌體，也不一定必須使用 EDK2。
+
+## EDK2 幫工程師省下哪些工作？
+
+EDK2 是開源韌體開發環境，包含共用程式碼、函式庫、模組與建置工具。工程師仍需要整合目標平台的初始化元件、主機板設定與產品功能。「建置」就是把程式碼與設定轉成可部署的成品；這份韌體成品檔案稱為 **BIOS Image（韌體映像）**，「燒錄」則是把映像寫入 Flash。
+
+採用 EDK2 的專案，可以先想成：
+
+**共用程式碼 + 平台程式碼 → 建置 BIOS Image → 燒錄到 SPI Flash。**
+
+這是開發與部署關係，不是 CPU 開機時依序執行的流程。[TianoCore 專案說明](https://github.com/tianocore/edk2)
+
+## 放在一起比較：規範、原始碼與成品
+
+<BiosDiagram lesson={10} />
+
+| 拿到的東西        | 軟體工程類比       | 能直接作為目標主機板的韌體映像嗎？       |
+| ----------------- | ------------------ | ---------------------------------------- |
+| UEFI 規範         | API 契約文件       | 不能；它定義規則，不是程式成品           |
+| EDK2 原始碼與工具 | 原始碼專案與工具鏈 | 不能；還要整合平台程式、設定並建置       |
+| BIOS Image        | 已建置的部署成品   | 仍須確認目標平台、映像格式與更新方式相容 |
+
+**兩塊主機板都支援 UEFI，並不代表能互刷 BIOS Image。** 就像遵守同一份 API 契約，也不保證部署成品適用於同一個環境。這是角色與建置關係，箭頭不表示開機時依序執行這三樣東西。
+
+## UEFI、PI 和 ACPI 又怎麼分？
+
+UEFI 著重韌體標準介面與服務；**PI（平台初始化規範）** 描述 SEC、PEI、DXE 等準備硬體的階段；**ACPI（平台描述與電源管理介面）** 則讓 OS 取得裝置與電源管理資訊。這三者是相關但不同的規範。
+
+現代工作現場也常把符合 UEFI 的韌體稱為 BIOS，不能只聽到「BIOS」就認定是在談傳統介面架構。
+
+<BiosPhotos lesson={10} />
+
+<BiosConcepts lesson={10} />
+
+## 記住這三點
+
+- UEFI 是規範，不能直接當成可執行程式。
+- EDK2 是實作與開發工具，並非唯一選項。
+- BIOS Image 是整合建置後的韌體成品。
+
+<details>
+  <summary>想一想：遵守同一份 UEFI 規範，就一定用相同原始碼嗎？</summary>
+  <p>不一定。規範要求共同的介面與行為，實作可以不同。</p>
+</details>
+
+<BiosLesson lesson={10} />

@@ -1,0 +1,60 @@
+---
+title: "BIOS 入門 02：為什麼電腦需要 BIOS？"
+description: "從剛通電、RAM 尚未就緒的狀態，理解 BIOS、SPI Flash 與初始化的關係。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 2 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+平常執行程式時，記憶體、儲存裝置和作業系統都已經準備好。但剛按下電源鍵時，這些條件還不完整。**BIOS 的工作之一，就是先建立後續開機需要的硬體環境。**
+
+## 第一段程式從哪裡來？
+
+在典型個人電腦（PC）上，CPU 先經過重置（Reset），回到規定的起始狀態；解除重置後，才從架構定義的起始位置取得指令。平台硬體會讓這些指令對應到存放 BIOS 的記憶晶片。
+
+這類晶片常稱為 **SPI Flash**：Flash 是斷電後仍能保存資料的快閃記憶體，SPI 則是與晶片交換資料的一種通訊介面。BIOS 是儲存在其中、由 CPU 執行的韌體程式。口語說的「BIOS 晶片」，通常是指存放 BIOS 的晶片，不能把程式和載體混為一談。
+
+## 硬體插上了，為什麼還不能直接用？
+
+以 RAM 為例，系統還需要設定「記憶體控制器」——負責協調 CPU 與 RAM 資料傳輸的硬體電路，並設定傳輸節奏、校準訊號，才能可靠讀寫。這些準備工作就是「初始化」；文件中的「時序」與「記憶體訓練」，分別與傳輸時間安排和校準工作有關。
+
+可以先把開機想成：**CPU 執行 BIOS → 準備 RAM 與必要硬體 → 啟動開機載入程式 → 載入 OS。** 開機載入程式的英文是 Bootloader，負責把 OS 載入並交給它執行，並不是一顆新的硬體。
+
+## 動手試試：拿掉 SSD 會怎樣？
+
+假設其餘必要硬體都正常，比較不同儲存條件。這裡只考慮從本機 SSD 啟動，不涵蓋 USB 或網路開機。
+
+<BiosLab lesson={2} />
+
+比較「沒有可用的開機磁碟」和「必要韌體損壞」：兩者都可能進不了 OS，但流程停在不同位置。前者仍可能有韌體設定畫面；所以「進不了 OS」不能直接判定 BIOS 壞了。
+
+<BiosPhotos lesson={2} />
+
+<BiosConcepts lesson={2} />
+
+## 記住這三點
+
+- BIOS 是程式，SPI Flash 是保存它的硬體。
+- 已通電、已接上，不等於已完成初始化。
+- 沒有 SSD，仍可能進入韌體設定畫面。
+
+<details>
+  <summary>想一想：沒有 SSD，為什麼還能看到 BIOS 設定？</summary>
+  <p>
+    因為 BIOS 不存放在那顆 SSD。只要必要硬體和韌體正常，CPU 仍可執行 SPI Flash
+    中的程式；但無法從被移除的 SSD 載入 OS。
+  </p>
+</details>
+
+<BiosLesson lesson={2} />

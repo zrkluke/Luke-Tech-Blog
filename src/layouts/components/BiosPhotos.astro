@@ -1,0 +1,76 @@
+---
+import { biosPhotos, lessonPhotos } from "@/data/bios-photos";
+interface Props {
+  lesson: number;
+}
+const photos = lessonPhotos[Astro.props.lesson - 1];
+---
+
+<section class="real-parts" aria-label="實體元件照片與來源">
+  <h2>把名詞對上實物</h2>
+  <p>
+    以下是實際元件的外觀例子，大小比例與配置因平台而異。照片保留原樣；課堂筆記中的照片另經
+    AI 編排。
+  </p>
+  <div class="photo-grid">
+    {
+      photos.map((key) => {
+        const item = biosPhotos[key];
+        return (
+          <figure>
+            <a
+              href={`/images/bios-course/photos/${key}.jpg`}
+              aria-label={`放大：${item.title}`}
+            >
+              <img
+                src={`/images/bios-course/photos/${key}.jpg`}
+                alt={item.title}
+                loading="lazy"
+              />
+            </a>
+            <figcaption>
+              <>
+                <strong>{item.title}</strong>
+                <p>{item.caption}</p>
+                <small>
+                  © {item.author} / <a href={item.licenseUrl}>{item.license}</a>{" "}
+                  · <a href={item.url}>Wikimedia Commons 原圖</a>
+                </small>
+              </>
+            </figcaption>
+          </figure>
+        );
+      })
+    }
+  </div>
+</section>
+<style>
+  .photo-grid {
+    display: grid;
+    gap: 1.25rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  }
+  figure {
+    margin: 0;
+    border: 1px solid #e1e5e9;
+    border-radius: 10px;
+    overflow: hidden;
+    background: white;
+  }
+  img {
+    width: 100%;
+    height: 200px;
+    object-fit: contain;
+    margin: 0;
+  }
+  figcaption {
+    padding: 1rem;
+  }
+  figcaption p {
+    margin: 0.5rem 0;
+    font-size: 0.95rem;
+  }
+  small {
+    font-size: 0.8rem;
+  }
+</style>

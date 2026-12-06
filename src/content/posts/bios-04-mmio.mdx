@@ -1,0 +1,76 @@
+---
+title: "BIOS 入門 04：MMIO：位址如何連到硬體？"
+description: "把同一個數值寫到兩個位址，觀察 RAM 資料與 LED 的不同變化。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 4 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+上一課知道了「寫暫存器可以影響硬體」，接著自然會問：電腦有那麼多暫存器，CPU 怎麼找到它們？**其中一種方法，是在 CPU 使用的硬體位址中，替暫存器安排位置。** 這些位址的範圍稱為「實體位址空間」；安排位址與目標的對應關係，就叫「映射」。
+
+## 位址不一定代表 RAM
+
+在這台假想電腦裡，`0x1008` 對應 RAM，`0x2000` 對應 LED 控制器的暫存器。`0x` 表示後面以十六進位寫數字，這裡可先把它們當成兩個不同的門牌。CPU 發出存取請求後，平台硬體依位址把請求送到對應位置。
+
+因此，同樣寫入 1，寫進 RAM 只改變資料；寫進 LED 暫存器，則可能讓燈亮起來。差別不只在數值，而在於**目標位址對應什麼，以及該位置如何解讀數值**。
+
+## MMIO 到底是什麼？
+
+MMIO 是 Memory-Mapped I/O，中文常稱記憶體映射輸入／輸出。它是一種存取機制，不是一顆晶片，也不是把硬體變成 RAM。
+
+EDK2 是用來開發韌體的開源程式碼與工具集合，第 10 課會再介紹；這裡只借用它提供的一個寫入函式：
+
+```c
+// 假想位址，僅供解釋，不可直接套用到真實平台
+MmioWrite32(0x2000, 1);
+```
+
+這表示以 32 位元寬度寫入數值 1。真正操作前，還要核對位址、存取寬度、位元定義與權限；不能只憑這行判斷裝置會做什麼。
+
+## 動手試試：相同數值，不同結果
+
+先點 LED 暫存器的「寫入 1」，再點 RAM 的「寫入 0」。點選就會立即寫入與播放動畫；你會發現寫 RAM 不會順便把 LED 關掉，因為它們是不同的存取目標。
+
+<BiosLab lesson={4} />
+
+<BiosPhotos lesson={4} />
+
+<BiosConcepts lesson={4} />
+
+<details>
+<summary>再深入一點：Base、Offset 與存取寬度</summary>
+
+硬體文件常把位置拆成「控制器基底位址 Base ＋ 暫存器偏移 Offset」。假設 Base 是 `0x2000`、Offset 是 `0x10`，目標便是 `0x2010`；這些仍是假想數字，不能當成可直接操作的位址。
+
+定位之後還要選對寬度。`MmioWrite32` 的 32 是一次寫入的位元數，不能隨意改成 8 或 16。MMIO 也不是唯一的硬體存取方式：有些硬體使用 **I/O Port**，這是另一套以連接埠編號存取硬體的介面，不能把編號當成 MMIO 位址。
+
+EDK2 把這類讀寫函式收在 **IoLib 函式庫**裡；`IoRead*`／`IoWrite*` 用於 I/O Port。先辨識硬體文件要求的介面，再選函式，不能看到數字位址就一律使用 MMIO。[EDK2 IoLib 介面](https://github.com/tianocore/edk2/blob/master/MdePkg/Include/Library/IoLib.h)
+
+</details>
+
+## 記住這三點
+
+- CPU 的實體位址可以對應 RAM，也可以對應硬體。
+- MMIO 讓程式透過位址存取硬體介面。
+- 範例位址沒有通用意義，必須查平台文件。
+
+<details>
+  <summary>想一想：MmioWrite32(0x3000, 1) 會做什麼？</summary>
+  <p>
+    資訊不足。必須先知道 0x3000
+    的映射及該暫存器的規格，才知道這個寫入是否合法、會造成什麼結果。
+  </p>
+</details>
+
+<BiosLesson lesson={4} />

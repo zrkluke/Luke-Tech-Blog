@@ -1,0 +1,76 @@
+---
+interface Props {
+  name: string;
+  label: string;
+  options: [string, string][];
+}
+const { name, label, options } = Astro.props;
+---
+
+<div class="choice-group" role="group" aria-label={label}>
+  <span class="choice-label">{label}</span>
+  <div class="choice-buttons" data-binary={options.length === 2}>
+    {
+      options.map(([value, text], i) => (
+        <button
+          type="button"
+          data-choice={name}
+          data-choice-value={value}
+          aria-pressed={i === 0 ? "true" : "false"}
+        >
+          {text}
+        </button>
+      ))
+    }
+  </div>
+</div>
+<style>
+  .choice-label {
+    display: block;
+    font-weight: 600;
+    font-size: 0.95rem;
+    margin-bottom: 0.45rem;
+    color: #17365d;
+  }
+  .choice-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+    gap: 0.5rem;
+  }
+  .choice-buttons[data-binary="true"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    line-height: 1.5;
+    min-height: 48px;
+    padding: 0.65rem 0.6rem;
+    border: 1px solid #9db3c7;
+    border-radius: 8px;
+    background: white;
+    color: #294861;
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  button[aria-pressed="true"] {
+    border: 2px solid #2872b8;
+    padding: calc(0.65rem - 1px) calc(0.6rem - 1px);
+    color: #104e88;
+    background: #eaf3ff;
+    box-shadow: inset 0 -3px #2872b8;
+  }
+  button:hover:not(:disabled) {
+    border-color: #2872b8;
+    background: #edf5ff;
+  }
+  button:focus-visible {
+    outline: 3px solid #176fb8;
+    outline-offset: 3px;
+  }
+  button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+</style>

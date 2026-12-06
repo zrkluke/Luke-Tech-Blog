@@ -1,0 +1,65 @@
+---
+title: "BIOS Fundamentals 07: GPIO Inputs and Outputs"
+description: "Change the signal direction, logic level, and active polarity to see what a pin does."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 7. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+**GPIO (general-purpose input/output)** is a way for software to exchange signals with external circuits. A pin is a physical connection on a chip. A GPIO pin is one that can serve as a general-purpose signal connection.
+
+## Which way does the signal go?
+
+| Mode   | Signal direction             | Example                                   |
+| ------ | ---------------------------- | ----------------------------------------- |
+| Output | GPIO pin to external circuit | Control an LED or a device's power switch |
+| Input  | External circuit to GPIO pin | Read a button or a device-ready signal    |
+
+The program sets the output level or reads the input level through the controller. Setting an output value does not change an input pin's direction.
+
+## What does a high level mean?
+
+High is the upper logic level, normally represented as 1. Low is the lower logic level, normally represented as 0. **Active polarity** says which level counts as active. An active-high LED lights at 1; an active-low LED lights at 0. The actual voltage for High varies with the circuit.
+
+An undriven input may have an unstable level, called a floating input. A pull-up or pull-down resistor can set its default level to High or Low.
+
+## Change one variable
+
+In the [GPIO demo](/posts/bios-07-gpio#動手試試把電位和含義分開), set Output to High and change only the active polarity. The electrical level stays the same while the LED changes. Then select Input and press the external button. The signal now comes from outside the chip. The model shows the logic and direction while omitting electrical loads and other circuit details.
+
+## Why firmware configures pins
+
+Some devices need power or must come out of reset before the OS starts. Firmware can configure pins for those tasks. Different boards can wire those signals differently even when they use the same PCH.
+
+A software analogy is interpreting a raw value according to a rule. Direction tells you where the value originates, and active polarity tells you what it means.
+
+<details>
+<summary>What if the pin is assigned another function?</summary>
+
+The same physical connection may serve as GPIO or be assigned to a dedicated function such as SPI. This selection is often called **pin mux** or **pad mode**. If the connection is still assigned to SPI, changing the GPIO output value may have no effect there. Check the board wiring, the selected function, direction, voltage and polarity, and when the pin is set up. [Intel GPIO configuration definitions](https://github.com/intel/FSP/blob/master/CoffeeLakeFspBinPkg/Include/GpioConfig.h)
+
+</details>
+
+## See the physical parts
+
+![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+
+The photo shows the chip package on a motherboard. The controllers are inside the package.
+
+© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-07.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-06-bios-and-drivers) · [Next lesson →](/en/posts/bios-08-boot-phases)

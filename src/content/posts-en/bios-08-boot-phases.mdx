@@ -1,0 +1,67 @@
+---
+title: "BIOS Fundamentals 08: Why Does Firmware Boot in Phases?"
+description: "Follow SEC, PEI, DXE, and BDS and see when main memory becomes available."
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "Tutorial"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+> BIOS and Firmware Fundamentals · Lesson 8. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+
+An ordinary application starts with usable memory. Early firmware has to establish that working environment first. Initialization happens in phases as resources become available.
+
+## A small workspace comes first
+
+When the CPU starts early firmware, the DRAM used for main memory is usually still being initialized. CPU cache is a small storage area designed for fast access. Some Intel platforms temporarily use cache as working memory before DRAM is ready. Early instructions can run, but code cannot assume an application-sized workspace.
+
+## Four stages to recognize
+
+Platform Initialization (**PI**) describes how firmware prepares the hardware and execution environment. A module is a unit of code with a particular job. In a typical simplified flow, the stages are:
+
+| Stage | Job                                                         |
+| ----- | ----------------------------------------------------------- |
+| SEC   | Establish the earliest execution environment                |
+| PEI   | Perform early initialization and make main memory available |
+| DXE   | Initialize more hardware and provide boot services          |
+| BDS   | Select and start a boot option                              |
+
+Available main memory is the transition to watch. In the [boot flow animation](/posts/bios-08-boot-phases#動手試試主記憶體何時能用), compare the resources before and after PEI. DXE can use the larger workspace to load more modules. BDS selects and starts a boot option, then the bootloader loads the OS. The exact flow varies by platform. [PI specification overview](https://uefi.org/specs/PI/1.8/V2_Overview.html)
+
+## A software engineer's view
+
+A service that depends on a database can fail when started too early, even if its code is sound. Firmware also needs the resources for each phase in place. Power, clock signals, and reset are among those dependencies. A fixed wait does not guarantee that the hardware is ready.
+
+<details>
+<summary>Temporary memory and handoff data</summary>
+
+**Cache-as-RAM** uses CPU cache as temporary memory. It can provide space for the stack, where function calls keep temporary data, and for other early work. Firmware moves the necessary data when main memory is available. PEI can allocate memory within the constraints of its environment. It also uses **Hand-Off Blocks (HOBs)** to pass details such as discovered memory ranges to DXE. Think of HOBs as data handed from one phase to the next. [PEI memory services](https://uefi.org/specs/PI/1.8/V1_Services_PEI.html) · [PI handoff overview](https://uefi.org/specs/PI/1.8/V1_Overview.html)
+
+</details>
+
+## See the physical parts
+
+![RAM: DDR4 memory module](/images/bios-course/photos/ram.jpg)
+
+DDR4 is a memory standard. The red cover in the photo is a heat spreader. The module provides working memory for running programs.
+
+© ElooKoN · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](<https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg>)
+
+![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
+
+Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
+
+© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
+
+## Illustrated class note
+
+The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+
+<a href="/images/bios-course/lesson-08.png" download>
+  Download the illustrated note (PNG)
+</a>
+
+[← Previous lesson](/en/posts/bios-07-gpio) · [Next lesson →](/en/posts/bios-09-acpi)

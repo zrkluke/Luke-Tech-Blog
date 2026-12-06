@@ -1,0 +1,76 @@
+---
+title: "BIOS 入門 11：Intel、AMI 與 BIOS Team"
+description: "理解共用韌體、矽晶片初始化與主機板專屬設定，為什麼 BIOS 不是全部從零寫起。"
+date: 2026-12-06T00:00:00+08:00
+authors: ["Luke Kong"]
+categories: ["BIOS"]
+tags: ["Firmware", "BIOS", "互動教學"]
+audience: "engineer"
+image: "/images/post/bios-fundamentals-cover.jpg"
+draft: false
+---
+
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosLab from "@/components/BiosLab.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS / Firmware 入門系列 · 第 11 課。本系列以典型 PC 為例，圖解與互動均為簡化教學模型。
+
+開發一款新電腦，BIOS Team（負責產品韌體的工程團隊）不會從零重寫每個控制器的初始化。**實務上會整合不同來源的程式，再補上產品與主機板需要的功能。**
+
+## 三種角色，各自解決什麼問題？
+
+| 來源                                          | 主要角色                                             |
+| --------------------------------------------- | ---------------------------------------------------- |
+| Intel 的參考程式碼（RC）／韌體支援套件（FSP） | 提供讓處理器、記憶體控制器等晶片開始工作的初始化功能 |
+| AMI 等供應商的韌體基礎，例如 Aptio            | 提供商業韌體架構、共用功能與工具                     |
+| 產品 BIOS Team                                | 整合元件、開發平台功能並驗證                         |
+
+AMI 是供應商，Aptio 是其韌體產品線；它們不能和 CPU、PCH 這些硬體混成同一類名詞。
+
+## RC 與 FSP 不要畫成固定階層
+
+RC 是 Reference Code，指參考程式碼；實際交付與授權依平台而異。**FSP（Firmware Support Package，韌體支援套件）** 將處理器、記憶體控制器等晶片的初始化功能，包成已編譯好的程式元件，也就是「二進位模組」，並提供整合介面與設定參數。[Intel 說明](https://www.intel.com/content/www/us/en/support/articles/000094560/processors/intel-xeon-processors.html)
+
+FSP 本身不是完整 BIOS，也不能假設每個 RC 都包含在 FSP 中，或所有專案都同時使用兩者。
+
+## 動手試試：同 CPU，設定可以照抄嗎？
+
+假想兩板使用同樣的 CPU：A 板以 GPIO A 控制裝置電源，B 板改接 GPIO C。先保持韌體設定為 GPIO A，只切換到 B 板；再把韌體改為 GPIO C。觀察同一份設定為何在另一塊板失效，以及問題如何被正確的接線設定修復。
+
+<BiosLab lesson={11} />
+
+這裡只驗證接線設定的配對，不代表真實相容性只需要檢查一個 GPIO。記憶體、電源、ACPI、開機時序等都可能不同。
+
+## BIOS Team 的價值在哪裡？
+
+除了填設定，還包括功能開發、跨元件整合、故障分析、相容性驗證與更新維護。共用程式碼縮短開發起點，並不會自動理解每塊主機板的設計。
+
+<BiosPhotos lesson={11} />
+
+<BiosConcepts lesson={11} />
+
+<details>
+<summary>再深入一點：把 FSP 當成有平台條件的供應商元件</summary>
+
+Intel 公開的 FSP 套件按平台提供二進位與相關設定資料。整合時，不能只問「有沒有呼叫 FSP」，還要核對套件適用的平台、版本、設定與呼叫條件；同一份主機板設定也不能只因 CPU 相同就照搬。[Intel FSP 官方套件](https://github.com/intel/FSP)
+
+對軟體工程師而言，可以類比成整合廠商提供的軟體開發套件（vendor SDK）：介面能編譯通過，只證明部分條件成立，不代表硬體配置或初始化時序正確。除錯時要追「這個設定從哪裡來、何時傳入、最後影響哪個硬體條件」。
+
+</details>
+
+## 記住這三點
+
+- Intel 元件處理部分底層初始化。
+- 商業或開源韌體基礎提供可重用能力。
+- 產品團隊必須核對實際主機板需求。
+
+<details>
+  <summary>想一想：同一顆 CPU 與 PCH，就能完全共用 BIOS 設定嗎？</summary>
+  <p>
+    不一定。主機板接線、裝置與產品需求可能不同，必須逐項確認，不能靠晶片型號推定。
+  </p>
+</details>
+
+<BiosLesson lesson={11} />

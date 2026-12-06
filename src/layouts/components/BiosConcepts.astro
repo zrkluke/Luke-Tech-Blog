@@ -1,0 +1,39 @@
+---
+import { biosExplanations } from "@/data/bios-explanations";
+interface Props {
+  lesson: number;
+}
+const entry = biosExplanations[Astro.props.lesson - 1];
+---
+
+<section class="concepts" aria-label="軟體類比與觀念辨析">
+  <h2>用軟體工程師的角度理解</h2>
+  <p>{entry.analogy}</p>
+  <p class="boundary"><strong>比喻的界線：</strong>{entry.limit}</p>
+  <h2>容易搞混的觀念</h2>
+  {
+    entry.confusion.map(([title, text]) => (
+      <div class="comparison">
+        <>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </>
+      </div>
+    ))
+  }
+</section>
+<style>
+  .boundary {
+    border-left: 3px solid #9c85bb;
+    padding: 0.6rem 1rem;
+    background: #f6f3fa;
+  }
+  .comparison {
+    border-top: 1px solid #e1e5e9;
+    padding-top: 0.5rem;
+  }
+  .comparison h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+</style>
