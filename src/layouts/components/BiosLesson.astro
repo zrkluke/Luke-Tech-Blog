@@ -7,7 +7,12 @@ const { lesson } = Astro.props;
 const english = Astro.currentLocale === "en";
 const title = english ? biosTitlesEn[lesson - 1] : biosSeries[lesson - 1].title;
 const postsBase = english ? "/en/posts" : "/posts";
-const imagePath = `/images/bios-course/lesson-${String(lesson).padStart(2, "0")}.png`;
+const lessonNumber = String(lesson).padStart(2, "0");
+const imageDirectory = english
+  ? "/images/bios-course/en"
+  : "/images/bios-course";
+const imagePath = `${imageDirectory}/lesson-${lessonNumber}.png`;
+const downloadName = `bios-lesson-${lessonNumber}${english ? "-en" : ""}.png`;
 ---
 
 <aside
@@ -26,30 +31,25 @@ const imagePath = `/images/bios-course/lesson-${String(lesson).padStart(2, "0")}
     <img
       src={imagePath}
       alt={english
-        ? `Lesson ${lesson}: ${title}. Illustrated note in Traditional Chinese. The English explanation appears above.`
+        ? `Lesson ${lesson}: ${title}. Illustrated note with hardware photos, a diagram, and key comparisons. The article explains these concepts in text.`
         : `第 ${lesson} 課：${title}。包含實體元件、關係圖、軟體工程師類比與易混淆觀念；完整文字說明見上方文章。`}
       loading="lazy"
       width="1024"
       height="1536"
     />
   </a>
-  <a
-    class="download-note"
-    href={imagePath}
-    download={`bios-lesson-${String(lesson).padStart(2, "0")}.png`}
-    >{
-      english
-        ? "Download the illustrated note (Traditional Chinese)"
-        : "下載本課圖片筆記"
-    }</a
+  <a class="download-note" href={imagePath} download={downloadName}
+    >{english ? "Download the illustrated note (PNG)" : "下載本課圖片筆記"}</a
   >
   <p class="note-license">
     {
       english
-        ? "The note is in Traditional Chinese and includes AI adaptations of the photos. See the photo credits above. The illustrated adaptation is licensed under "
+        ? "The note includes AI adaptations of the photos. See the photo credits above. The illustrated adaptation is licensed under "
         : "照片經 AI 編排；原始照片、作者與授權見本篇「把名詞對上實物」。筆記衍生圖採 "
     }
-    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>{
+      english ? "." : "。"
+    }
   </p>
   <details>
     <summary
