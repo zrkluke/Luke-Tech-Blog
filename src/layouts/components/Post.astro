@@ -14,9 +14,12 @@ type Props = {
 const authors = await getSinglePage("authors");
 const { post, postLocale = "zh" } = Astro.props;
 const postsBase = postLocale === "en" ? "/en/posts" : "/posts";
+const summary =
+  post.data.description?.trim() ||
+  (post.filePath?.endsWith(".md") ? plainify(post.body ?? "") : null);
 ---
 
-<div class="card mb-12 border-b border-border pb-8">
+<div class="card border-border mb-12 border-b pb-8">
   {
     post.data.image && (
       <Image
@@ -33,24 +36,24 @@ const postsBase = postLocale === "en" ? "/en/posts" : "/posts";
   <h3 class="h4 mt-4">
     <a
       href={`${postsBase}/${post.id}`}
-      class="block font-normal text-primary hover:underline"
+      class="text-primary block font-normal hover:underline"
     >
       {post.data.title}
     </a>
   </h3>
-  <ul class="mb-4 mt-1.5 flex flex-wrap items-center space-x-3 text-text-light">
+  <ul class="text-text-light mt-1.5 mb-4 flex flex-wrap items-center space-x-3">
     <li>
       {
         authors
           .filter((author) =>
             post.data.authors
               .map((author) => slugify(author))
-              .includes(slugify(author.data.title))
+              .includes(slugify(author.data.title)),
           )
           .map((author) => (
             <a
               href={`/authors/${author.id}`}
-              class="flex items-center hover:text-primary hover:underline"
+              class="hover:text-primary flex items-center hover:underline"
             >
               <span>{author.data.title}</span>
             </a>
@@ -65,7 +68,7 @@ const postsBase = postLocale === "en" ? "/en/posts" : "/posts";
             <li class="inline-block">
               <a
                 href={`/categories/${slugify(category)}`}
-                class="mr-3 hover:text-primary hover:underline"
+                class="hover:text-primary mr-3 hover:underline"
               >
                 {humanize(category)}
               </a>
@@ -75,13 +78,9 @@ const postsBase = postLocale === "en" ? "/en/posts" : "/posts";
       </ul>
     </li>
   </ul>
-  {
-    post.body && (
-      <p class="text-lg text-text line-clamp-2">{plainify(post.body)}</p>
-    )
-  }
+  {summary && <p class="text-text line-clamp-2 text-lg">{summary}</p>}
   <a
-    class="mt-3 inline-block border-b border-primary py-1 text-[15px] leading-[22px] text-primary"
+    class="border-primary text-primary mt-3 inline-block border-b py-1 text-[15px] leading-[22px]"
     href={`${postsBase}/${post.id}`}>Read More</a
   >
 </div>
