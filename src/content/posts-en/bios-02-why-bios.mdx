@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 2. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 2. Examples use simplified models of a typical PC.
 
 When a computer first powers on, its main memory and operating system are still being prepared. BIOS helps establish the hardware environment required to boot.
 
@@ -28,36 +33,25 @@ A simplified boot flow is **CPU runs BIOS → BIOS prepares RAM and other requir
 
 ## Compare two reasons a system cannot reach the OS
 
-The [boot demo](/posts/bios-02-why-bios#動手試試拿掉-ssd-會怎樣) models booting from a local drive. With no usable boot drive, the working firmware can still initialize hardware and may show its setup screen. If essential firmware is corrupted, the process can fail much earlier. Recovery options depend on the platform.
+The boot demo below models booting from a local drive. With no usable boot drive, the working firmware can still initialize hardware and may show its setup screen. If essential firmware is corrupted, the process can fail much earlier. Recovery options depend on the platform.
 
-## A software engineer's view
+<BiosLab lesson={2} />
 
-BIOS is part of the earliest system preparation. It establishes conditions that later software needs, well before an OS startup script could run. Some early firmware can run before a full copy has been loaded into RAM.
+<BiosPhotos lesson={2} />
 
-## Check your understanding
+<BiosConcepts lesson={2} />
 
-Why might the BIOS setup screen still appear after removing the SSD? The firmware lives in flash separately from the SSD. The CPU can run the firmware when the required hardware is working, but it cannot load the OS from the removed drive.
+## Three takeaways
 
-## See the physical parts
+- The CPU runs BIOS code stored in flash.
+- Initialization makes connected hardware ready for use.
+- Firmware setup can still work without a boot drive.
 
-![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+<details>
+<summary>Check your understanding: Why might the BIOS setup screen still appear after removing the SSD?</summary>
 
-The metal lid covers the processor. Firmware storage is a separate component.
+The firmware lives in flash separately from the SSD. The CPU can run the firmware when the required hardware is working, but it cannot load the OS from the removed drive.
 
-© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
+</details>
 
-![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
-
-Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
-
-© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-02.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-01-computer-basics) · [Next lesson →](/en/posts/bios-03-controllers-registers)
+<BiosLesson lesson={2} />

@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 7. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 7. Examples use simplified models of a typical PC.
 
 **GPIO (general-purpose input/output)** is a way for software to exchange signals with external circuits. A pin is a physical connection on a chip. A GPIO pin is one that can serve as a general-purpose signal connection.
 
@@ -31,13 +36,19 @@ An undriven input may have an unstable level, called a floating input. A pull-up
 
 ## Change one variable
 
-In the [GPIO demo](/posts/bios-07-gpio#動手試試把電位和含義分開), set Output to High and change only the active polarity. The electrical level stays the same while the LED changes. Then select Input and press the external button. The signal now comes from outside the chip. The model shows the logic and direction while omitting electrical loads and other circuit details.
+In the GPIO demo below, set Output to High and change only the active polarity. The electrical level stays the same while the LED changes. Then select Input and press the external button. The signal now comes from outside the chip. The model shows the logic and direction while omitting electrical loads and other circuit details.
+
+<BiosLab lesson={7} />
 
 ## Why firmware configures pins
 
 Some devices need power or must come out of reset before the OS starts. Firmware can configure pins for those tasks. Different boards can wire those signals differently even when they use the same PCH.
 
 A software analogy is interpreting a raw value according to a rule. Direction tells you where the value originates, and active polarity tells you what it means.
+
+<BiosPhotos lesson={7} />
+
+<BiosConcepts lesson={7} />
 
 <details>
 <summary>What if the pin is assigned another function?</summary>
@@ -46,20 +57,10 @@ The same physical connection may serve as GPIO or be assigned to a dedicated fun
 
 </details>
 
-## See the physical parts
+## Three takeaways
 
-![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+- Input reads a signal and output drives one.
+- Active polarity gives the logic level its circuit meaning.
+- Use the platform's electrical and pin configuration rules.
 
-The photo shows the chip package on a motherboard. The controllers are inside the package.
-
-© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-07.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-06-bios-and-drivers) · [Next lesson →](/en/posts/bios-08-boot-phases)
+<BiosLesson lesson={7} />

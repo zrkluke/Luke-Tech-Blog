@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 6. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 6. Examples use simplified models of a typical PC.
 
 A USB keyboard can already work in BIOS setup. Inside Windows or Linux, the operating system (OS) uses its own device support. A **driver** is software that lets other software operate a particular kind of hardware.
 
@@ -25,11 +30,9 @@ The CPU runs the code in both cases. The USB controller is the circuit that hand
 
 ## Compare the two locations
 
-In the [keyboard demo](/posts/bios-06-bios-and-drivers#動手試試bios-能用os-就一定能用嗎), stay in BIOS setup and select the setting for a missing OS driver. The keyboard still works because BIOS supplies the support in that environment. Switch to the OS and compare the missing and present driver settings. The model assumes working hardware without an alternative input path. The OS may already include a suitable driver.
+In the keyboard demo below, stay in BIOS setup and select the setting for a missing OS driver. The keyboard still works because BIOS supplies the support in that environment. Switch to the OS and compare the missing and present driver settings. The model assumes working hardware without an alternative input path. The OS may already include a suitable driver.
 
-## A software engineer's view
-
-Two applications can use different adapters to talk to the same service. Similarly, BIOS and the OS can talk to the same hardware using programs designed for their own environment. A Windows driver cannot be placed directly into BIOS.
+<BiosLab lesson={6} />
 
 <details>
 <summary>What is a firmware driver?</summary>
@@ -38,6 +41,10 @@ Firmware is software that provides low-level hardware support. In modern BIOS im
 
 </details>
 
+<BiosPhotos lesson={6} />
+
+<BiosConcepts lesson={6} />
+
 <details>
 <summary>What stays available after the OS takes over?</summary>
 
@@ -45,26 +52,10 @@ UEFI **Boot Services** are available before the handoff. **Runtime Services** al
 
 </details>
 
-## See the physical parts
+## Three takeaways
 
-![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+- BIOS setup and the OS use their own keyboard support.
+- The same hardware can work in one environment and fail in the other.
+- Some firmware services remain available after the OS takes over.
 
-The metal lid covers the processor. Firmware storage is a separate component.
-
-© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
-
-![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
-
-The photo shows the chip package on a motherboard. The controllers are inside the package.
-
-© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-06.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-05-pch) · [Next lesson →](/en/posts/bios-07-gpio)
+<BiosLesson lesson={6} />

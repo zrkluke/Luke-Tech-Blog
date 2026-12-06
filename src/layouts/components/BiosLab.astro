@@ -1,5 +1,8 @@
 ---
-import { scenarios } from "@/data/bios-scenarios";
+import { biosText } from "@/lib/bios-copy";
+const locale = Astro.currentLocale;
+const t = biosText(locale);
+import { biosScenarios } from "@/data/bios-scenarios";
 import BiosProgramFlow from "./BiosProgramFlow.astro";
 import BiosDiagram from "./BiosDiagram.astro";
 import BiosBootFlow from "./BiosBootFlow.astro";
@@ -8,7 +11,7 @@ interface Props {
   lesson: number;
 }
 const { lesson } = Astro.props;
-const scenario = scenarios[lesson];
+const scenario = biosScenarios(locale)[lesson];
 ---
 
 {
@@ -19,17 +22,23 @@ const scenario = scenarios[lesson];
       <BiosBootFlow />
     </div>
   ) : (
-    <bios-lab data-lesson={lesson}>
+    <bios-lab data-locale={locale} data-lesson={lesson}>
       <div class="lab-heading">
         <>
-          <span>互動小實驗 · {String(lesson).padStart(2, "0")}</span>
+          <span>
+            {t("互動小實驗 ·", "Interactive demo ·")}{" "}
+            {String(lesson).padStart(2, "0")}
+          </span>
           <button type="button" data-action="reset">
-            重設
+            {t("重設", "Reset")}
           </button>
         </>
       </div>
       <p class="lab-hint">
-        點選選項就會立即更新圖示與動畫。此處為教學模擬，不會操作你的硬體。
+        {t(
+          "點選選項就會立即更新圖示與動畫。此處為教學模擬，不會操作你的硬體。",
+          "Choose an option to update the diagram. The simulation runs entirely in the page.",
+        )}
       </p>
       <div class="controls">
         {scenario && (
@@ -42,15 +51,21 @@ const scenario = scenarios[lesson];
         {lesson === 3 && (
           <div class="write-group">
             <strong>
-              同樣的值，分別寫入一般設定（RW）與寫 1 清除的事件欄位（W1C）
+              {t(
+                "同樣的值，分別寫入一般設定（RW）與寫 1 清除的事件欄位（W1C）",
+                "Write the same value to the RW setting and the W1C event flag",
+              )}
             </strong>
             <small>
-              初始兩者皆為 1：LED 開啟，硬體事件已發生。重設會恢復這個起點。
+              {t(
+                "初始兩者皆為 1：LED 開啟，硬體事件已發生。重設會恢復這個起點。",
+                "Both start at 1. The LED is on and an event is recorded. Reset restores this starting point.",
+              )}
             </small>
             <div class="write-buttons">
               {[0, 1].map((value) => (
                 <button type="button" data-register-write={value}>
-                  兩個欄位各寫入 {value}
+                  {t("兩個欄位各寫入", "Write to both fields:")} {value}
                 </button>
               ))}
             </div>
@@ -60,8 +75,16 @@ const scenario = scenarios[lesson];
           <>
             <div class="write-options">
               {[
-                ["ram", "RAM", "0x1008 · 一般資料"],
-                ["led", "LED 暫存器", "0x2000 · 裝置介面"],
+                [
+                  "ram",
+                  "RAM",
+                  t("0x1008 · 一般資料", "0x1008 · Ordinary data"),
+                ],
+                [
+                  "led",
+                  t("LED 暫存器", "LED register"),
+                  t("0x2000 · 裝置介面", "0x2000 · Device interface"),
+                ],
               ].map(([target, title, detail]) => (
                 <div class="write-group" role="group" aria-label={title}>
                   <strong>{title}</strong>
@@ -72,10 +95,13 @@ const scenario = scenarios[lesson];
                         type="button"
                         data-write-target={target}
                         data-write-value={value}
-                        aria-label={`${title} 寫入 ${value}`}
+                        aria-label={t(
+                          `${title} 寫入 ${value}`,
+                          `${title}: write ${value}`,
+                        )}
                         aria-pressed={value === 0 ? "true" : "false"}
                       >
-                        寫入 {value}
+                        {t("寫入", "Write")} {value}
                       </button>
                     ))}
                   </div>
@@ -89,27 +115,30 @@ const scenario = scenarios[lesson];
             <div>
               <BiosChoices
                 name="firmwareDriver"
-                label="BIOS 提供的鍵盤支援"
+                label={t("BIOS 提供的鍵盤支援", "BIOS keyboard support")}
                 options={[
-                  ["present", "BIOS 有鍵盤支援"],
-                  ["missing", "BIOS 缺少鍵盤支援"],
+                  ["present", t("BIOS 有鍵盤支援", "Support present")],
+                  ["missing", t("BIOS 缺少鍵盤支援", "Support missing")],
                 ]}
               />
               <p class="driver-note" data-driver-note="firmware">
-                目前使用這組支援。
+                {t("目前使用這組支援。", "These settings apply in BIOS setup.")}
               </p>
             </div>
             <div>
               <BiosChoices
                 name="osDriver"
-                label="作業系統的驅動程式"
+                label={t("作業系統的驅動程式", "Operating system driver")}
                 options={[
-                  ["present", "OS 有適用驅動"],
-                  ["missing", "OS 缺少適用驅動"],
+                  ["present", t("OS 有適用驅動", "Driver present")],
+                  ["missing", t("OS 缺少適用驅動", "Driver missing")],
                 ]}
               />
               <p class="driver-note" data-driver-note="os">
-                尚未使用這組設定；切到作業系統內才會影響結果。
+                {t(
+                  "尚未使用這組設定；切到作業系統內才會影響結果。",
+                  "This setting applies when you switch to the operating system.",
+                )}
               </p>
             </div>
           </>
@@ -118,23 +147,26 @@ const scenario = scenarios[lesson];
           <>
             <BiosChoices
               name="direction"
-              label="接腳方向"
+              label={t("接腳方向", "Pin direction")}
               options={[
-                ["output", "Output · 控制 LED"],
-                ["input", "Input · 讀取按鈕"],
+                ["output", t("Output · 控制 LED", "Output · Control LED")],
+                ["input", t("Input · 讀取按鈕", "Input · Read button")],
               ]}
             />
             <BiosChoices
               name="active"
-              label="有效極性"
+              label={t("有效極性", "Active polarity")}
               options={[
-                ["1", "High 有效"],
-                ["0", "Low 有效"],
+                ["1", t("High 有效", "Active high")],
+                ["0", t("Low 有效", "Active low")],
               ]}
             />
             <BiosChoices
               name="output"
-              label="輸出電位（Output 模式使用）"
+              label={t(
+                "輸出電位（Output 模式使用）",
+                "Signal level in output mode",
+              )}
               options={[
                 ["0", "0 · Low"],
                 ["1", "1 · High"],
@@ -142,7 +174,7 @@ const scenario = scenarios[lesson];
             />
             <label class="check">
               <input name="pressed" type="checkbox" disabled />
-              外部按鈕按下
+              {t("外部按鈕按下", "External button pressed")}
             </label>
           </>
         )}
@@ -150,18 +182,18 @@ const scenario = scenarios[lesson];
           <>
             <BiosChoices
               name="lid"
-              label="螢幕狀態"
+              label={t("螢幕狀態", "Lid position")}
               options={[
-                ["open", "打開"],
-                ["closed", "闔上"],
+                ["open", t("打開", "Open")],
+                ["closed", t("闔上", "Closed")],
               ]}
             />
             <BiosChoices
               name="policy"
-              label="OS 闔蓋政策"
+              label={t("OS 闔蓋政策", "OS policy on lid close")}
               options={[
-                ["sleep", "睡眠"],
-                ["nothing", "不採取動作"],
+                ["sleep", t("睡眠", "Sleep")],
+                ["nothing", t("不採取動作", "Do nothing")],
               ]}
             />
           </>
@@ -170,15 +202,15 @@ const scenario = scenarios[lesson];
           <>
             <BiosChoices
               name="board"
-              label="主機板"
+              label={t("主機板", "Motherboard")}
               options={[
-                ["A", "A 板 · 電源接 GPIO A"],
-                ["C", "B 板 · 電源接 GPIO C"],
+                ["A", t("A 板 · 電源接 GPIO A", "Board A · Power via GPIO A")],
+                ["C", t("B 板 · 電源接 GPIO C", "Board B · Power via GPIO C")],
               ]}
             />
             <BiosChoices
               name="config"
-              label="韌體啟用的接腳"
+              label={t("韌體啟用的接腳", "Pin selected by firmware")}
               options={[
                 ["A", "GPIO A"],
                 ["C", "GPIO C"],
@@ -190,19 +222,35 @@ const scenario = scenarios[lesson];
       <BiosDiagram lesson={lesson} />
       <div class="result" role="status" aria-live="polite" aria-atomic="true">
         <div class="path" data-path>
-          準備小實驗中
+          {t("準備小實驗中", "Preparing the simulation")}
         </div>
-        <strong data-result>啟用 JavaScript 即可操作。</strong>
-        <p data-explanation>上方文章提供完整概念說明。</p>
+        <strong data-result>
+          {t(
+            "啟用 JavaScript 即可操作。",
+            "Enable JavaScript to use this simulation.",
+          )}
+        </strong>
+        <p data-explanation>
+          {t(
+            "上方文章提供完整概念說明。",
+            "The article above explains the model.",
+          )}
+        </p>
       </div>
       <noscript>
-        <p>瀏覽器未啟用 JavaScript，仍可閱讀文章與圖片筆記。</p>
+        <p>
+          {t(
+            "瀏覽器未啟用 JavaScript，仍可閱讀文章與圖片筆記。",
+            "The article and illustrated note are available without JavaScript.",
+          )}
+        </p>
       </noscript>
     </bios-lab>
   )
 }
 <script>
-  import { scenarios } from "@/data/bios-scenarios";
+  import { biosText } from "@/lib/bios-copy";
+  import { biosScenarios } from "@/data/bios-scenarios";
   import {
     gpio,
     writeAddress,
@@ -263,7 +311,14 @@ const scenario = scenarios[lesson];
             Number(this.value("value")) as Bit,
           );
           this.hasWritten = true;
-          this.render(`已寫入 ${this.value("value")}。`, true);
+          const t = biosText(this.dataset.locale);
+          this.render(
+            t(
+              `已寫入 ${this.value("value")}。`,
+              `Wrote ${this.value("value")}.`,
+            ),
+            true,
+          );
           return;
         }
         const action = button.dataset.action;
@@ -286,6 +341,8 @@ const scenario = scenarios[lesson];
       return this.choices[name] ?? "";
     }
     render(message = "", animate = false) {
+      const locale = this.dataset.locale;
+      const t = biosText(locale);
       const lesson = Number(this.dataset.lesson);
       this.querySelectorAll<HTMLButtonElement>("[data-choice]").forEach(
         (button) => {
@@ -312,40 +369,84 @@ const scenario = scenarios[lesson];
       let path = "",
         result = "",
         explanation = "";
-      const scenario = scenarios[lesson];
+      const scenario = biosScenarios(locale)[lesson];
       if (lesson === 3) {
-        path = "CPU 分別寫入 → RW 保存設定 / W1C 依規則清除事件";
-        result = `RW：${this.registers.rw}（LED ${this.registers.rw ? "亮" : "滅"}） · W1C：${this.registers.event}（${this.registers.event ? "事件待處理" : "無待處理事件"}）`;
+        path = t(
+          "CPU 分別寫入 → RW 保存設定 / W1C 依規則清除事件",
+          "Two CPU writes → RW stores the setting and W1C applies its clear rule",
+        );
+        result = t(
+          `RW：${this.registers.rw}（LED ${this.registers.rw ? "亮" : "滅"}） · W1C：${this.registers.event}（${this.registers.event ? "事件待處理" : "無待處理事件"}）`,
+          `RW: ${this.registers.rw} (LED ${this.registers.rw ? "on" : "off"}) · W1C: ${this.registers.event} (${this.registers.event ? "event recorded" : "no event recorded"})`,
+        );
         explanation = !this.hasWritten
-          ? "先猜猜：寫入 0 能把兩個欄位都清零嗎？"
+          ? t(
+              "先猜猜：寫入 0 能把兩個欄位都清零嗎？",
+              "Predict what happens. Does writing 0 clear both fields?",
+            )
           : this.value("value") === "0"
-            ? "寫 0 會把 RW 設成 0，卻不改變 W1C 的既有狀態。要重新觀察事件仍在的情況，可先重設。"
-            : "同樣寫 1：RW 設成 1；W1C 清成 0。清除的是事件記錄，不是修復事件的原因。此模型省略新事件與同時存取。";
+            ? t(
+                "寫 0 會把 RW 設成 0，卻不改變 W1C 的既有狀態。要重新觀察事件仍在的情況，可先重設。",
+                "Writing 0 resets the RW setting to 0 and leaves the W1C flag as it was. Reset to start again with the event flag set.",
+              )
+            : t(
+                "同樣寫 1：RW 設成 1；W1C 清成 0。清除的是事件記錄，不是修復事件的原因。此模型省略新事件與同時存取。",
+                "Writing 1 sets RW to 1 and clears the W1C event flag to 0. The underlying cause may still need attention. The model omits new events and concurrent writes.",
+              );
       } else if (lesson === 6) {
         const firmware = this.value("scenario") === "0";
         const available =
           this.value(firmware ? "firmwareDriver" : "osDriver") === "present";
-        const place = firmware ? "BIOS 設定畫面" : "作業系統內";
+        const place = firmware
+          ? t("BIOS 設定畫面", "BIOS setup")
+          : t("作業系統內", "Operating system");
         this.querySelector('[data-driver-note="firmware"]')!.textContent =
           firmware
-            ? "目前使用這組支援。"
-            : "目前未使用這組設定；切回 BIOS 畫面才會影響結果。";
+            ? t("目前使用這組支援。", "These settings apply in BIOS setup.")
+            : t(
+                "目前未使用這組設定；切回 BIOS 畫面才會影響結果。",
+                "This setting applies when you switch back to BIOS setup.",
+              );
         this.querySelector('[data-driver-note="os"]')!.textContent = firmware
-          ? "尚未使用這組設定；切到作業系統內才會影響結果。"
-          : "目前使用這組驅動程式。";
-        path = `${place} → ${available ? (firmware ? "BIOS 的鍵盤支援程式" : "OS 的驅動程式") : "缺少此環境的支援程式"} → 同一個 USB 控制器`;
-        result = `${place}${available ? "可以使用鍵盤" : "無法取得鍵盤輸入"}`;
-        explanation = `${firmware ? "你還沒進入 OS，使用的是 BIOS 提供的鍵盤支援；OS 缺少驅動程式不影響這裡。" : "現在由 OS 的驅動程式處理鍵盤，BIOS 畫面能用不代表 OS 裡也能用。適用驅動也可能由 OS 內建，不一定要另行安裝。"} 此模型假設硬體正常，且沒有其他機制代為提供輸入。`;
+          ? t(
+              "尚未使用這組設定；切到作業系統內才會影響結果。",
+              "This setting applies when you switch to the operating system.",
+            )
+          : t(
+              "目前使用這組驅動程式。",
+              "This driver setting applies in the operating system.",
+            );
+        path = t(
+          `${place} → ${available ? (firmware ? "BIOS 的鍵盤支援程式" : "OS 的驅動程式") : "缺少此環境的支援程式"} → 同一個 USB 控制器`,
+          `${place} → ${available ? (firmware ? "BIOS keyboard support" : "OS driver") : "Required support missing"} → Same USB controller`,
+        );
+        result = t(
+          `${place}${available ? "可以使用鍵盤" : "無法取得鍵盤輸入"}`,
+          `${place}: ${available ? "keyboard input available" : "keyboard input unavailable"}`,
+        );
+        explanation = t(
+          `${firmware ? "你還沒進入 OS，使用的是 BIOS 提供的鍵盤支援；OS 缺少驅動程式不影響這裡。" : "現在由 OS 的驅動程式處理鍵盤，BIOS 畫面能用不代表 OS 裡也能用。適用驅動也可能由 OS 內建，不一定要另行安裝。"} 此模型假設硬體正常，且沒有其他機制代為提供輸入。`,
+          `${firmware ? "BIOS provides input here. The OS driver has no effect until the OS starts." : "The OS handles input now with its own driver. A suitable driver may come built into the OS."} The model assumes working hardware and no alternative input path.`,
+        );
       } else if (scenario) {
         const choice = scenario.options[Number(this.value("scenario"))];
         [result, path, explanation] = choice;
       } else if (lesson === 4) {
         const target = this.value("target") === "led";
         path = target
-          ? "CPU → LED 控制器暫存器 → LED"
-          : "CPU → RAM 中的一般變數";
-        result = `RAM 值：${this.state.ram} · LED 暫存器：${this.state.led} · LED ${this.state.led ? "亮" : "滅"}`;
-        explanation = `${message || "直接點選「寫入 0」或「寫入 1」；藍色按鈕代表各自目前的值。"} 此模型以 1 開燈、0 關燈；一般 RAM 寫入不會改變 LED。位址與位元意義僅供示意。`;
+          ? t(
+              "CPU → LED 控制器暫存器 → LED",
+              "CPU → LED controller register → LED",
+            )
+          : t("CPU → RAM 中的一般變數", "CPU → Ordinary variable in RAM");
+        result = t(
+          `RAM 值：${this.state.ram} · LED 暫存器：${this.state.led} · LED ${this.state.led ? "亮" : "滅"}`,
+          `RAM: ${this.state.ram} · LED register: ${this.state.led} · LED ${this.state.led ? "on" : "off"}`,
+        );
+        explanation = t(
+          `${message || "直接點選「寫入 0」或「寫入 1」；藍色按鈕代表各自目前的值。"} 此模型以 1 開燈、0 關燈；一般 RAM 寫入不會改變 LED。位址與位元意義僅供示意。`,
+          `${message || "Choose Write 0 or Write 1. The blue button shows the stored value."} In this model 1 lights the LED and 0 turns it off. Writes to ordinary RAM leave the LED as it was. The addresses and bit meanings are illustrative.`,
+        );
       } else if (lesson === 7) {
         const direction = this.value("direction");
         const input = direction === "input";
@@ -362,26 +463,57 @@ const scenario = scenarios[lesson];
           pressed.checked,
         );
         path = input
-          ? "外部按鈕 → 接腳 → GPIO Controller → CPU 讀取"
-          : "CPU 設定 → GPIO Controller → 接腳 → LED";
-        result = `電位：${value.level}（${value.level ? "High" : "Low"}） · ${input ? `CPU 判斷：${value.active ? "按下" : "未按下"}` : `LED ${value.active ? "亮" : "滅"}`}`;
+          ? t(
+              "外部按鈕 → 接腳 → GPIO Controller → CPU 讀取",
+              "External button → Pin → GPIO controller → CPU",
+            )
+          : t(
+              "CPU 設定 → GPIO Controller → 接腳 → LED",
+              "CPU → GPIO controller → Pin → LED",
+            );
+        result = t(
+          `電位：${value.level}（${value.level ? "High" : "Low"}） · ${input ? `CPU 判斷：${value.active ? "按下" : "未按下"}` : `LED ${value.active ? "亮" : "滅"}`}`,
+          `Level: ${value.level} (${value.level ? "High" : "Low"}) · ${input ? (value.active ? "CPU reads: pressed" : "CPU reads: released") : value.active ? "LED on" : "LED off"}`,
+        );
         explanation = input
-          ? "按鈕電路依選定的有效極性提供訊號；此示意假設未按下時有適當上拉或下拉，不會浮接。"
-          : "同一個輸出電位，在不同有效極性的電路上，可能有相反效果。";
+          ? t(
+              "按鈕電路依選定的有效極性提供訊號；此示意假設未按下時有適當上拉或下拉，不會浮接。",
+              "The circuit produces a signal according to the chosen polarity. A pull-up or pull-down holds the released button at a defined level.",
+            )
+          : t(
+              "同一個輸出電位，在不同有效極性的電路上，可能有相反效果。",
+              "The same output level can turn one circuit on and another off, depending on polarity.",
+            );
       } else if (lesson === 9) {
         const closed = this.value("lid") === "closed";
-        path = `螢幕${closed ? "闔上" : "打開"} → OS 取得狀態 → 套用政策`;
-        result = lidResult(closed, this.value("policy"));
-        explanation =
-          "同一個闔蓋訊號可以對應不同政策。此處比較條件結果，省略睡眠與喚醒的完整狀態轉換；ACPI 本身不是決策者。";
+        path = t(
+          `螢幕${closed ? "闔上" : "打開"} → OS 取得狀態 → 套用政策`,
+          `Lid ${closed ? "closed" : "open"} → OS receives lid state → Applies policy`,
+        );
+        result = lidResult(closed, this.value("policy"), locale);
+        explanation = t(
+          "同一個闔蓋訊號可以對應不同政策。此處比較條件結果，省略睡眠與喚醒的完整狀態轉換；ACPI 本身不是決策者。",
+          "The OS chooses how to handle the lid signal. The model compares policy outcomes and omits the full sleep and wake sequence.",
+        );
       } else if (lesson === 11) {
         const matched = this.value("board") === this.value("config");
-        path = `韌體設定 GPIO ${this.value("config")} → 主機板電源接在 GPIO ${this.value("board")}`;
+        path = t(
+          `韌體設定 GPIO ${this.value("config")} → 主機板電源接在 GPIO ${this.value("board")}`,
+          `Firmware selects GPIO ${this.value("config")} → Board power switch is wired to GPIO ${this.value("board")}`,
+        );
         result = matched
-          ? "設定吻合：裝置取得電源"
-          : "設定不符：裝置沒有取得預期電源";
-        explanation =
-          "共用相同 CPU 不保證接線相同。這個模型只檢查電源腳位，真實平台還要驗證時序、極性和其他條件。";
+          ? t(
+              "設定吻合：裝置取得電源",
+              "The wiring matches. The device receives power.",
+            )
+          : t(
+              "設定不符：裝置沒有取得預期電源",
+              "The wiring differs. The device receives no power.",
+            );
+        explanation = t(
+          "共用相同 CPU 不保證接線相同。這個模型只檢查電源腳位，真實平台還要驗證時序、極性和其他條件。",
+          "Boards with the same CPU can have different wiring. This model compares one power control pin. Real systems also have timing, polarity, and other requirements.",
+        );
       }
       this.querySelector("[data-path]")!.textContent = path;
       this.querySelector("[data-result]")!.textContent = result;
@@ -395,28 +527,31 @@ const scenario = scenarios[lesson];
       );
       updateBiosScene(
         this,
-        biosScene({
-          ...this.registers,
-          firmwareDriver: this.value("firmwareDriver") === "present",
-          osDriver: this.value("osDriver") === "present",
-          lesson,
-          scenario: Number(this.value("scenario")),
-          target: this.value("target"),
-          value: Number(this.value("value")),
-          ram: this.state.ram,
-          led: this.state.led,
-          direction: this.value("direction"),
-          level: signal.level,
-          active: signal.active,
-          pressed:
-            this.querySelector<HTMLInputElement>('[name="pressed"]')?.checked ??
-            false,
-          closed: this.value("lid") === "closed",
-          policy: this.value("policy"),
-          board: this.value("board"),
-          config: this.value("config"),
-          writeCompleted: this.hasWritten,
-        }),
+        biosScene(
+          {
+            ...this.registers,
+            firmwareDriver: this.value("firmwareDriver") === "present",
+            osDriver: this.value("osDriver") === "present",
+            lesson,
+            scenario: Number(this.value("scenario")),
+            target: this.value("target"),
+            value: Number(this.value("value")),
+            ram: this.state.ram,
+            led: this.state.led,
+            direction: this.value("direction"),
+            level: signal.level,
+            active: signal.active,
+            pressed:
+              this.querySelector<HTMLInputElement>('[name="pressed"]')
+                ?.checked ?? false,
+            closed: this.value("lid") === "closed",
+            policy: this.value("policy"),
+            board: this.value("board"),
+            config: this.value("config"),
+            writeCompleted: this.hasWritten,
+          },
+          locale,
+        ),
         animate,
       );
     }

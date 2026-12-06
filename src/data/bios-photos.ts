@@ -59,3 +59,31 @@ export const lessonPhotos = [
   ["cpu-package", "pch"],
   ["flash"],
 ] as (keyof typeof biosPhotos)[][];
+
+export const biosPhotoCopyEn = {
+  "cpu-package": {
+    title: "CPU: Intel Core i5-2500K",
+    caption:
+      "The metal lid covers the processor. Firmware storage is a separate component.",
+  },
+  ram: {
+    title: "RAM: DDR4 memory module",
+    caption:
+      "DDR4 is a memory standard. The red cover in the photo is a heat spreader. The module provides working memory for running programs.",
+  },
+  ssd: {
+    title: "SSD: Samsung 860 Pro with its case open",
+    caption:
+      "This 2.5-inch drive contains a circuit board and memory chips that retain data.",
+  },
+  flash: {
+    title: "SPI flash: Winbond 25Q80BV",
+    caption:
+      "Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.",
+  },
+  pch: {
+    title: "PCH: Intel H81",
+    caption:
+      "The photo shows the chip package on a motherboard. The controllers are inside the package.",
+  },
+};

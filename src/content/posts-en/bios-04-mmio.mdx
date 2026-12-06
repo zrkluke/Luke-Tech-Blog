@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 4. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 4. Examples use simplified models of a typical PC.
 
 The CPU needs a way to locate the controller registers it can use. One solution assigns some physical addresses to devices. A **physical address space** is the range of addresses available for this purpose, and **mapping** establishes which target each address reaches.
 
@@ -31,7 +36,13 @@ The function writes the value 1 using a 32-bit access. For actual hardware, chec
 
 ## Follow both writes
 
-In the [MMIO demo](/posts/bios-04-mmio#動手試試相同數值不同結果), write 1 to the LED register and then write 0 to RAM. RAM changes while the LED stays lit. Each target holds its own state. This is like sending the same value to different API endpoints, although the routing here is a hardware mechanism.
+In the MMIO demo below, write 1 to the LED register and then write 0 to RAM. RAM changes while the LED stays lit. Each target holds its own state. This is like sending the same value to different API endpoints, although the routing here is a hardware mechanism.
+
+<BiosLab lesson={4} />
+
+<BiosPhotos lesson={4} />
+
+<BiosConcepts lesson={4} />
 
 <details>
 <summary>Base address, offset, and width</summary>
@@ -42,30 +53,17 @@ An I/O port is a separate access mechanism that identifies devices by a port num
 
 </details>
 
-## Check your understanding
+## Three takeaways
 
-What does `MmioWrite32(0x3000, 1)` do? The answer depends on the platform's mapping and the register's documented behavior.
+- A physical address can map to RAM or a device.
+- MMIO reaches device registers through physical addresses.
+- Look up the address and access rules for the target platform.
 
-## See the physical parts
+<details>
+<summary>Check your understanding: What does `MmioWrite32(0x3000, 1)` do?</summary>
 
-![RAM: DDR4 memory module](/images/bios-course/photos/ram.jpg)
+The answer depends on the platform's mapping and the register's documented behavior.
 
-DDR4 is a memory standard. The red cover in the photo is a heat spreader. The module provides working memory for running programs.
+</details>
 
-© ElooKoN · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](<https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg>)
-
-![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
-
-The photo shows the chip package on a motherboard. The controllers are inside the package.
-
-© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-04.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-03-controllers-registers) · [Next lesson →](/en/posts/bios-05-pch)
+<BiosLesson lesson={4} />

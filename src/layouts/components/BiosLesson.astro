@@ -1,19 +1,33 @@
 ---
-import { biosSeries } from "@/data/bios-series";
+import { biosSeries, biosTitlesEn } from "@/data/bios-series";
 interface Props {
   lesson: number;
 }
 const { lesson } = Astro.props;
-const item = biosSeries[lesson - 1];
+const english = Astro.currentLocale === "en";
+const title = english ? biosTitlesEn[lesson - 1] : biosSeries[lesson - 1].title;
+const postsBase = english ? "/en/posts" : "/posts";
 const imagePath = `/images/bios-course/lesson-${String(lesson).padStart(2, "0")}.png`;
 ---
 
-<aside class="lesson-note" aria-label="課堂筆記與系列導覽">
-  <h2>一張圖複習這一課</h2>
-  <a href={imagePath} aria-label={`開啟第 ${lesson} 課完整筆記圖片`}>
+<aside
+  class="lesson-note"
+  aria-label={english
+    ? "Lesson note and course navigation"
+    : "課堂筆記與系列導覽"}
+>
+  <h2>{english ? "Illustrated class note" : "一張圖複習這一課"}</h2>
+  <a
+    href={imagePath}
+    aria-label={english
+      ? `Open the illustrated note for lesson ${lesson}`
+      : `開啟第 ${lesson} 課完整筆記圖片`}
+  >
     <img
       src={imagePath}
-      alt={`第 ${lesson} 課：${item.title}。包含實體元件、關係圖、軟體工程師類比與易混淆觀念；完整文字說明見上方文章。`}
+      alt={english
+        ? `Lesson ${lesson}: ${title}. Illustrated note in Traditional Chinese. The English explanation appears above.`
+        : `第 ${lesson} 課：${title}。包含實體元件、關係圖、軟體工程師類比與易混淆觀念；完整文字說明見上方文章。`}
       loading="lazy"
       width="1024"
       height="1536"
@@ -23,39 +37,56 @@ const imagePath = `/images/bios-course/lesson-${String(lesson).padStart(2, "0")}
     class="download-note"
     href={imagePath}
     download={`bios-lesson-${String(lesson).padStart(2, "0")}.png`}
-    >下載本課圖片筆記</a
+    >{
+      english
+        ? "Download the illustrated note (Traditional Chinese)"
+        : "下載本課圖片筆記"
+    }</a
   >
   <p class="note-license">
-    照片經 AI 編排；原始照片、作者與授權見本篇「把名詞對上實物」。筆記衍生圖採 <a
-      href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a
-    >。
+    {
+      english
+        ? "The note is in Traditional Chinese and includes AI adaptations of the photos. See the photo credits above. The illustrated adaptation is licensed under "
+        : "照片經 AI 編排；原始照片、作者與授權見本篇「把名詞對上實物」。筆記衍生圖採 "
+    }
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>。
   </p>
   <details>
-    <summary>BIOS 入門：課程目錄（目前第 {lesson} 課）</summary>
+    <summary
+      >{
+        english
+          ? `BIOS Fundamentals course contents (lesson ${lesson})`
+          : `BIOS 入門：課程目錄（目前第 ${lesson} 課）`
+      }</summary
+    >
     <ol>
       {
         biosSeries.map((entry) => (
           <li>
             <a
-              href={`/posts/${entry.slug}`}
+              href={`${postsBase}/${entry.slug}`}
               aria-current={entry.number === lesson ? "page" : undefined}
             >
-              {entry.title}
+              {english ? biosTitlesEn[entry.number - 1] : entry.title}
             </a>
           </li>
         ))
       }
     </ol>
   </details>
-  <nav aria-label="前後課程">
+  <nav aria-label={english ? "Previous and next lessons" : "前後課程"}>
     {
       lesson > 1 && (
-        <a href={`/posts/${biosSeries[lesson - 2].slug}`}>← 上一課</a>
+        <a href={`${postsBase}/${biosSeries[lesson - 2].slug}`}>
+          {english ? "← Previous lesson" : "← 上一課"}
+        </a>
       )
     }
     {
       lesson < biosSeries.length && (
-        <a href={`/posts/${biosSeries[lesson].slug}`}>下一課 →</a>
+        <a href={`${postsBase}/${biosSeries[lesson].slug}`}>
+          {english ? "Next lesson →" : "下一課 →"}
+        </a>
       )
     }
   </nav>

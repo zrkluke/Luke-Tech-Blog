@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 9. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 9. Examples use simplified models of a typical PC.
 
 Two laptops can run the same Windows version even though their boards and power circuits differ. **ACPI (Advanced Configuration and Power Interface)** gives the firmware and OS a common way to describe the platform and manage power.
 
@@ -22,9 +27,15 @@ A sensor detects when the laptop lid closes. The platform exposes the event or s
 
 ## The decision the OS makes
 
-In the [lid demo](/posts/bios-09-acpi#動手試試改政策不改硬體事件), close the lid and switch the OS policy from sleep to do nothing. The signal is the same and the result differs. Then leave the policy set to do nothing and open and close the lid. The model compares the decision without trying to reproduce real sleep and wake timing.
+In the lid demo below, close the lid and switch the OS policy from sleep to do nothing. The signal is the same and the result differs. Then leave the policy set to do nothing and open and close the lid. The model compares the decision without trying to reproduce real sleep and wake timing.
+
+<BiosLab lesson={9} />
 
 ACPI provides standardized information and operations. The OS applies its own policy. It also still uses device drivers for tasks such as reading or writing a USB controller.
+
+<BiosPhotos lesson={9} />
+
+<BiosConcepts lesson={9} />
 
 <details>
 <summary>How an ACPI method reaches the OS</summary>
@@ -33,24 +44,12 @@ A control method is a small program for a specific operation. Engineers commonly
 
 </details>
 
-## Check your understanding
+## Three takeaways
+
+- ACPI supplies platform information and operation methods.
+- The OS applies policy to events such as lid closure.
+- The same signal can produce different outcomes.
 
 If the laptop stays awake after closing the lid, check the hardware event, how it is described and reported, and the OS policy. If the policy is set to do nothing, staying awake may be the expected result.
 
-## See the physical parts
-
-![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
-
-The photo shows the chip package on a motherboard. The controllers are inside the package.
-
-© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-09.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-08-boot-phases) · [Next lesson →](/en/posts/bios-10-uefi-edk2)
+<BiosLesson lesson={9} />

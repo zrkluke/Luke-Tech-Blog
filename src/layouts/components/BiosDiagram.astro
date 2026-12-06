@@ -1,25 +1,31 @@
 ---
+import { biosText } from "@/lib/bios-copy";
+const locale = Astro.currentLocale;
+const t = biosText(locale);
 import { biosScene } from "@/lib/bios-visuals";
 interface Props {
   lesson: number;
 }
 const { lesson } = Astro.props;
-const view = biosScene({
-  lesson,
-  scenario: 0,
-  target: "ram",
-  value: 0,
-  ram: 0,
-  led: 0,
-  direction: "output",
-  level: 0,
-  active: false,
-  pressed: false,
-  closed: false,
-  policy: "sleep",
-  board: "A",
-  config: "A",
-});
+const view = biosScene(
+  {
+    lesson,
+    scenario: 0,
+    target: "ram",
+    value: 0,
+    ram: 0,
+    led: 0,
+    direction: "output",
+    level: 0,
+    active: false,
+    pressed: false,
+    closed: false,
+    policy: "sleep",
+    board: "A",
+    config: "A",
+  },
+  locale,
+);
 const icons = {
   cpu: "M20 4v8m12-8v8m12-8v8M20 52v8m12-8v8m12-8v8M4 20h8M4 32h8M4 44h8m40-24h8m-8 12h8m-8 12h8M17 12h30a5 5 0 0 1 5 5v30a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V17a5 5 0 0 1 5-5ZM22 22h20v20H22Z",
   ram: "M6 18h52v28H6ZM14 25h8v13h-8Zm14 0h8v13h-8Zm14 0h8v13h-8ZM13 46v7m8-7v7m8-7v7m8-7v7m8-7v7m8-7v7",
@@ -44,6 +50,7 @@ const icons = {
   file: "M12 6h27l13 14v38H12ZM38 7v14h13M20 30h24M20 39h24M20 48h17",
   folder: "M5 15h23l6 7h25v33H5ZM5 22h54",
 };
+const english = locale === "en";
 ---
 
 <section
@@ -51,7 +58,7 @@ const icons = {
   data-scene
   data-layout={view.layout}
   data-animate="false"
-  aria-label="概念關係圖"
+  aria-label={t("概念關係圖", "Concept diagram")}
 >
   <svg class="icon-defs" aria-hidden="true"
     ><defs
@@ -69,7 +76,9 @@ const icons = {
     class="scene-stage"
     data-graphic
     role="img"
-    aria-label={view.nodes.map((n) => `${n.title}：${n.value}`).join("；")}
+    aria-label={view.nodes
+      .map((n) => `${n.title}${english ? ": " : "："}${n.value}`)
+      .join(english ? "; " : "；")}
   >
     {
       view.nodes.map((item, i) => (

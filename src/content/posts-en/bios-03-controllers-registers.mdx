@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 3. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 3. Examples use simplified models of a typical PC.
 
 A line such as `led = 1` normally updates data in your program. Turning on the physical LED, or light-emitting diode, requires a write to the hardware interface that controls it.
 
@@ -22,18 +27,20 @@ A hardware controller exposes **registers** for reading status, changing setting
 
 ## Why might writing 1 produce 0?
 
-A bit can be 0 or 1. One or more bits with a specific purpose form a field. The [register demo](/posts/bios-03-controllers-registers#動手試試寫入-1為什麼反而變成-0) compares two fictional one-bit fields.
+A bit can be 0 or 1. One or more bits with a specific purpose form a field. The register demo below compares two fictional one-bit fields.
 
 | Field                               | Initial value           | Write 0 from the initial state | Write 1 from the initial state |
 | ----------------------------------- | ----------------------- | ------------------------------ | ------------------------------ |
 | Read/write (RW) LED setting         | 1, LED on               | Stores 0, LED turns off        | Stores 1, LED stays on         |
 | Write-one-to-clear (W1C) event flag | 1, an event is recorded | Leaves the event flag set      | Clears the flag to 0           |
 
+<BiosLab lesson={3} />
+
 The demo performs two separate simulated writes for comparison. Reset before trying the second value from the same starting state. Clearing a flag acknowledges the recorded event. The underlying cause may still need attention. The model leaves out new events, mixed fields, and concurrent access. [Intel example of a W1C field](https://edc.intel.com/content/www/us/en/design/publications/core-ultra-p200s-series-processors-soc-i-o-registers/tco1-sts-register-tsts1-offset-4/)
 
-## A software engineer's view
+<BiosPhotos lesson={3} />
 
-A register is like an entry point to a hardware API. The controller carries out the requested behavior. Reads and writes can have side effects, and hardware rules determine the allowed size, ordering, and timing of each access.
+<BiosConcepts lesson={3} />
 
 <details>
 <summary>Why can read, modify, and write back be unsafe?</summary>
@@ -42,20 +49,10 @@ A read-only field (RO) can be read but does not accept settings from software. S
 
 </details>
 
-## See the physical parts
+## Three takeaways
 
-![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
+- Controllers perform specialized hardware tasks.
+- Registers expose configuration, status, and commands.
+- The hardware specification defines what a write does.
 
-The photo shows the chip package on a motherboard. The controllers are inside the package.
-
-© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-03.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-02-why-bios) · [Next lesson →](/en/posts/bios-04-mmio)
+<BiosLesson lesson={3} />

@@ -192,3 +192,196 @@ export const biosExplanations = [
     ],
   },
 ];
+
+export const biosExplanationsEn = [
+  {
+    analogy:
+      "An executable on disk is like a deployed artifact. A running process uses RAM while the CPU executes its instructions.",
+    limit: "Real systems also coordinate loading, virtual memory, and caching.",
+    confusion: [
+      [
+        "RAM and SSD",
+        "RAM provides temporary workspace. An SSD retains files when you turn the power off.",
+      ],
+      [
+        "Capacity and speed",
+        "More storage does not provide more RAM. More RAM does not make every CPU instruction faster.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "BIOS is part of the earliest system preparation, where the hardware and loading prerequisites are set up.",
+    limit:
+      "An ordinary startup script runs after the OS starts. Early firmware can start before the system has fully prepared RAM.",
+    confusion: [
+      [
+        "BIOS and SPI flash",
+        "BIOS is the program. SPI flash is the chip that keeps it when power is off.",
+      ],
+      [
+        "No boot drive and damaged firmware",
+        "Without a boot drive, firmware setup may still work. Essential firmware damage can prevent even early initialization.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "Think of a controller register as an entry point to a hardware API. A write may issue a command or configure the device.",
+    limit:
+      "The hardware specification defines allowed access widths, side effects, and ordering.",
+    confusion: [
+      [
+        "Register and ordinary variable",
+        "RAM typically stores data. A write to a register can change a device or acknowledge an event.",
+      ],
+      [
+        "CPU register and device register",
+        "CPU registers participate in instruction execution. Device registers expose the controls and status of a controller.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "A physical address is like a route to a specific target. Sending the same value to different targets can have different effects.",
+    limit:
+      "The hardware decodes the address. The program still needs permission and the correct access width.",
+    confusion: [
+      [
+        "Address space and RAM",
+        "Some addresses map to device registers. Some ranges have no valid target.",
+      ],
+      [
+        "Write value and write effect",
+        "Writing 1 into RAM stores 1. Writing 1 into the example LED register turns on the light.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "Picture the PCH as a collection of specialized circuits. USB, SPI, and GPIO controllers each have their own jobs.",
+    limit:
+      "Platform diagrams show which controllers are inside the PCH and which are elsewhere.",
+    confusion: [
+      [
+        "CPU and PCH",
+        "The CPU executes the instructions. Controllers inside the PCH perform hardware tasks.",
+      ],
+      [
+        "Memory path and peripheral path",
+        "Main memory typically connects to the CPU's memory controller. Some peripheral traffic goes through the PCH.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "Different execution environments can use their own adapters to operate the same hardware.",
+    limit:
+      "Windows and BIOS expect different interfaces and use them at different points in boot.",
+    confusion: [
+      [
+        "Same device and same software",
+        "BIOS setup and the operating system use their own support for the keyboard.",
+      ],
+      [
+        "OS handoff and firmware availability",
+        "The OS takes over device management. Some firmware interfaces remain available.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "Input reads a value from the outside. Output sets a value. Active polarity maps the raw value to its meaning.",
+    limit:
+      "GPIO is electrical. The circuit has voltage and load limits, and an input needs a defined level.",
+    confusion: [
+      [
+        "Direction and value",
+        "Direction controls where the signal comes from. A value of 0 or 1 describes its level.",
+      ],
+      [
+        "High and active",
+        "High is a logic level. A circuit with active-low behavior uses Low as its active state.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "A service can fail if it starts before its database is ready. Firmware stages likewise need the resources they depend on.",
+    limit:
+      "Power, clock, and reset all affect hardware readiness. An elapsed delay alone cannot confirm readiness.",
+    confusion: [
+      [
+        "Boot phases and chips",
+        "SEC, PEI, DXE, and BDS describe stages of execution.",
+      ],
+      [
+        "Code exists and code can run now",
+        "Code built into the image still needs enough memory and the relevant hardware at execution time.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "ACPI tables are descriptions the platform supplies to the OS. Some include small methods the OS can execute.",
+    limit:
+      "The OS interprets the descriptions and still has its own device drivers and power policy.",
+    confusion: [
+      [
+        "Event and policy",
+        "A closed lid describes a state. Sleep is one response the OS can choose.",
+      ],
+      [
+        "ACPI and drivers",
+        "ACPI provides platform descriptions and certain methods. Drivers manage their devices.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "UEFI is an interface contract. EDK2 helps build an implementation. The image is the deployment artifact.",
+    limit: "Other implementations can follow the same UEFI specification.",
+    confusion: [
+      [
+        "Specification and source",
+        "The specification describes the shared interface. EDK2 provides source code and tools.",
+      ],
+      [
+        "UEFI and PI",
+        "UEFI defines firmware interfaces. PI describes internal initialization such as PEI and DXE.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "A firmware project can combine a vendor SDK, a shared framework, and product code.",
+    limit:
+      "Suppliers can deliver source or precompiled components, with terms and versions that depend on the project.",
+    confusion: [
+      [
+        "FSP and the finished firmware image",
+        "FSP contributes chip initialization. A complete image also needs board integration and other firmware code.",
+      ],
+      [
+        "Same CPU and same board design",
+        "Boards using the same CPU can still differ in GPIO wiring, power timing, and attached devices.",
+      ],
+    ],
+  },
+  {
+    analogy:
+      "A package groups resources, a module owns a function, and a library supplies code that can be linked into the module.",
+    limit:
+      "EDK2 selects and links library implementations at build time in the typical flow shown here.",
+    confusion: [
+      [
+        "Organization and execution",
+        "The package organizes project files. The CPU runs built module code when the platform starts it.",
+      ],
+      [
+        "Declaration and implementation",
+        "A package can declare the interface. The platform build settings decide which implementation the module uses.",
+      ],
+    ],
+  },
+];

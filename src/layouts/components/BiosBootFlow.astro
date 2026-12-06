@@ -1,22 +1,36 @@
 ---
+import { biosText } from "@/lib/bios-copy";
+const locale = Astro.currentLocale;
+const t = biosText(locale);
 const phases = [
-  ["SEC", "早期執行環境"],
-  ["PEI", "建立主記憶體"],
-  ["DXE", "硬體與開機服務"],
-  ["BDS", "選擇開機項目"],
+  ["SEC", t("早期執行環境", "Early execution")],
+  ["PEI", t("建立主記憶體", "Prepare main memory")],
+  ["DXE", t("硬體與開機服務", "Hardware and boot services")],
+  ["BDS", t("選擇開機項目", "Select boot option")],
 ];
 ---
 
-<bios-boot-flow>
+<bios-boot-flow data-locale={locale}>
   <div class="boot-heading">
-    <h3>開機階段與可用資源</h3><button type="button" data-boot-reset disabled
-      >重設</button
+    <h3>
+      {t("開機階段與可用資源", "Boot phases and available resources")}
+    </h3><button type="button" data-boot-reset disabled
+      >{t("重設", "Reset")}</button
     >
   </div>
   <p class="boot-intro">
-    沿時間順序前進，觀察每個階段完成後，多了哪些可用資源。
+    {
+      t(
+        "沿時間順序前進，觀察每個階段完成後，多了哪些可用資源。",
+        "Move through the boot phases and watch which resources become available.",
+      )
+    }
   </p>
-  <div class="boot-timeline" role="list" aria-label="典型 PI 開機階段">
+  <div
+    class="boot-timeline"
+    role="list"
+    aria-label={t("典型 PI 開機階段", "Typical PI boot phases")}
+  >
     {
       phases.map(([name, task], i) => (
         <div
@@ -32,7 +46,9 @@ const phases = [
           <>
             <strong>{name}</strong>
             <span>{task}</span>
-            <small data-phase-state>{i === 0 ? "目前進度" : "尚未到達"}</small>
+            <small data-phase-state>
+              {i === 0 ? t("目前進度", "Current") : t("尚未到達", "Upcoming")}
+            </small>
           </>
         </div>
       ))
@@ -40,29 +56,50 @@ const phases = [
   </div>
   <div class="resources" data-memory="temporary">
     <span class="memory-light" aria-hidden="true"></span><strong
-      data-memory-label>暫時記憶體可用，DRAM 尚未就緒</strong
+      data-memory-label
+      >{
+        t(
+          "暫時記憶體可用，DRAM 尚未就緒",
+          "Temporary memory available. DRAM is still being prepared.",
+        )
+      }</strong
     >
   </div>
   <div class="boot-actions">
-    <button type="button" data-boot-play disabled>▶ 播放開機流程</button><button
-      type="button"
-      data-boot-next
-      disabled>下一階段：PEI →</button
+    <button type="button" data-boot-play disabled
+      >{t("▶ 播放開機流程", "▶ Play boot sequence")}</button
+    ><button type="button" data-boot-next disabled
+      >{t("下一階段：PEI →", "Next: PEI →")}</button
     >
   </div>
   <div class="boot-status" role="status" aria-live="polite" aria-atomic="true">
-    <strong data-boot-title>SEC：建立最初的執行環境。</strong><p
-      data-boot-description
-    >
-      先使用平台提供的有限資源，還不能假設完整 DRAM 已可用。
+    <strong data-boot-title
+      >{
+        t(
+          "SEC：建立最初的執行環境。",
+          "SEC establishes the first execution environment.",
+        )
+      }</strong
+    ><p data-boot-description>
+      {
+        t(
+          "先使用平台提供的有限資源，還不能假設完整 DRAM 已可用。",
+          "Early code uses limited platform resources while DRAM is still being prepared.",
+        )
+      }
     </p>
   </div>
   <p class="boot-note">
-    這是典型 PI
-    主線的簡化示意。階段是程式執行過程，不是四顆晶片；每一步不代表真實耗時。
+    {
+      t(
+        "這是典型 PI 主線的簡化示意。階段是程式執行過程，不是四顆晶片；每一步不代表真實耗時。",
+        "This simplified PI model shows when code runs and resources become available. Timing is illustrative.",
+      )
+    }
   </p>
 </bios-boot-flow>
 <script>
+  import { biosText } from "@/lib/bios-copy";
   class BiosBootFlow extends HTMLElement {
     private phase = 0;
     private playing = false;
@@ -118,22 +155,44 @@ const phases = [
       }, 1300);
     }
     private render() {
+      const t = biosText(this.dataset.locale);
       const states = [
         [
-          "SEC：建立最初的執行環境。",
-          "先使用平台提供的有限資源，還不能假設完整 DRAM 已可用。",
+          t(
+            "SEC：建立最初的執行環境。",
+            "SEC establishes the first execution environment.",
+          ),
+          t(
+            "先使用平台提供的有限資源，還不能假設完整 DRAM 已可用。",
+            "Early code uses limited platform resources while DRAM is still being prepared.",
+          ),
         ],
         [
-          "PEI 完成：主記憶體已建立。",
-          "這是重要的資源轉折；PEI 會把記憶體範圍等交接資料，傳給後續階段使用。",
+          t("PEI 完成：主記憶體已建立。", "PEI has prepared main memory."),
+          t(
+            "這是重要的資源轉折；PEI 會把記憶體範圍等交接資料，傳給後續階段使用。",
+            "PEI hands off information such as usable memory ranges to the next phase.",
+          ),
         ],
         [
-          "DXE：初始化更多硬體與服務。",
-          "已有可用主記憶體，能載入更多模組；實際執行仍須滿足各自依賴。",
+          t(
+            "DXE：初始化更多硬體與服務。",
+            "DXE initializes additional hardware and services.",
+          ),
+          t(
+            "已有可用主記憶體，能載入更多模組；實際執行仍須滿足各自依賴。",
+            "With main memory available, more modules can load. Each module still has its own dependencies.",
+          ),
         ],
         [
-          "BDS：選擇並啟動開機項目。",
-          "接著由開機載入程式（Bootloader）載入 OS；選到開機項目不等於 OS 已全部啟動完成。",
+          t(
+            "BDS：選擇並啟動開機項目。",
+            "BDS selects and starts a boot option.",
+          ),
+          t(
+            "接著由開機載入程式（Bootloader）載入 OS；選到開機項目不等於 OS 已全部啟動完成。",
+            "The bootloader can now load the OS. Selecting a boot option is one step in that process.",
+          ),
         ],
       ];
       this.querySelectorAll<HTMLElement>("[data-boot-phase]").forEach(
@@ -144,18 +203,24 @@ const phases = [
           else el.removeAttribute("aria-current");
           el.querySelector("[data-phase-state]")!.textContent =
             i < this.phase
-              ? "✓ 已通過"
+              ? t("✓ 已通過", "✓ Passed")
               : i === this.phase
-                ? "目前進度"
-                : "尚未到達";
+                ? t("目前進度", "Current")
+                : t("尚未到達", "Upcoming");
         },
       );
       const permanent = this.phase > 0;
       this.querySelector<HTMLElement>("[data-memory]")!.dataset.memory =
         permanent ? "ready" : "temporary";
       this.querySelector("[data-memory-label]")!.textContent = permanent
-        ? "主記憶體已就緒：後續程式可使用 RAM"
-        : "暫時記憶體可用，DRAM 尚未就緒";
+        ? t(
+            "主記憶體已就緒：後續程式可使用 RAM",
+            "Main memory ready. Later code can use RAM.",
+          )
+        : t(
+            "暫時記憶體可用，DRAM 尚未就緒",
+            "Temporary memory available. DRAM is still being prepared.",
+          );
       this.querySelector("[data-boot-title]")!.textContent =
         states[this.phase][0];
       this.querySelector("[data-boot-description]")!.textContent =
@@ -164,13 +229,18 @@ const phases = [
       this.querySelector<HTMLButtonElement>("[data-boot-reset]")!.disabled =
         false;
       play.disabled = false;
-      play.textContent = this.playing ? "停止播放" : "▶ 播放開機流程";
+      play.textContent = this.playing
+        ? t("停止播放", "Stop playback")
+        : t("▶ 播放開機流程", "▶ Play boot sequence");
       const next = this.querySelector<HTMLButtonElement>("[data-boot-next]")!;
       next.disabled = this.phase === 3 || this.playing;
       next.textContent =
         this.phase === 3
-          ? "交給 Bootloader → OS"
-          : `下一階段：${["PEI", "DXE", "BDS"][this.phase]} →`;
+          ? t("交給 Bootloader → OS", "Bootloader → OS")
+          : t(
+              `下一階段：${["PEI", "DXE", "BDS"][this.phase]} →`,
+              `Next: ${["PEI", "DXE", "BDS"][this.phase]} →`,
+            );
     }
   }
   if (!customElements.get("bios-boot-flow"))

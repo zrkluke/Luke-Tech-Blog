@@ -10,11 +10,18 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
+import BiosDiagram from "@/components/BiosDiagram.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
 > BIOS and Firmware Fundamentals · Lesson 12. Examples use simplified models of a typical PC.
 
 You can find your way around a BIOS codebase by looking at what the modules, libraries, and packages do. EDK2 is an open-source firmware development environment and provides the examples here.
 
 ## Three kinds of organization
+
+<BiosDiagram lesson={12} />
 
 | Term    | Purpose                                   | Example                                                              |
 | ------- | ----------------------------------------- | -------------------------------------------------------------------- |
@@ -38,6 +45,10 @@ EDK2 commonly links a library implementation into the module that uses it. If mo
 
 IoLib collects functions for hardware input and output, including `MmioWrite32()`. If a project has modules named `GpioInitPei` and `GpioInitDxe`, the names suggest GPIO initialization in PEI and DXE. Read the code and configuration to verify when they actually run and whether memory, power, and the device are ready.
 
+<BiosPhotos lesson={12} />
+
+<BiosConcepts lesson={12} />
+
 <details>
 <summary>Which build file should I open?</summary>
 
@@ -52,20 +63,10 @@ A **Library Class** declares the required set of functions. A **Library Instance
 
 </details>
 
-## See the physical parts
+## Three takeaways
 
-![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
+- Packages organize files and interfaces.
+- A library implementation is usually linked into a module.
+- The CPU runs the built module when the boot environment is ready.
 
-Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
-
-© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-12.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-11-firmware-ecosystem)
+<BiosLesson lesson={12} />

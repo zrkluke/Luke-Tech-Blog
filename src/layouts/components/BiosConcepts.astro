@@ -1,16 +1,28 @@
 ---
-import { biosExplanations } from "@/data/bios-explanations";
+import { biosExplanations, biosExplanationsEn } from "@/data/bios-explanations";
 interface Props {
   lesson: number;
 }
-const entry = biosExplanations[Astro.props.lesson - 1];
+const english = Astro.currentLocale === "en";
+const entry = (english ? biosExplanationsEn : biosExplanations)[
+  Astro.props.lesson - 1
+];
 ---
 
-<section class="concepts" aria-label="軟體類比與觀念辨析">
-  <h2>用軟體工程師的角度理解</h2>
+<section
+  class="concepts"
+  aria-label={english
+    ? "Software analogy and concept comparisons"
+    : "軟體類比與觀念辨析"}
+>
+  <h2>{english ? "A software engineer's view" : "用軟體工程師的角度理解"}</h2>
   <p>{entry.analogy}</p>
-  <p class="boundary"><strong>比喻的界線：</strong>{entry.limit}</p>
-  <h2>容易搞混的觀念</h2>
+  <p class="boundary">
+    <strong>{english ? "Where the analogy ends: " : "比喻的界線："}</strong>{
+      entry.limit
+    }
+  </p>
+  <h2>{english ? "Concepts to keep separate" : "容易搞混的觀念"}</h2>
   {
     entry.confusion.map(([title, text]) => (
       <div class="comparison">

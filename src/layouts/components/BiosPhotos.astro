@@ -1,26 +1,37 @@
 ---
-import { biosPhotos, lessonPhotos } from "@/data/bios-photos";
+import { biosPhotos, biosPhotoCopyEn, lessonPhotos } from "@/data/bios-photos";
 interface Props {
   lesson: number;
 }
+const english = Astro.currentLocale === "en";
 const photos = lessonPhotos[Astro.props.lesson - 1];
 ---
 
-<section class="real-parts" aria-label="實體元件照片與來源">
-  <h2>把名詞對上實物</h2>
+<section
+  class="real-parts"
+  aria-label={english ? "Component photos and credits" : "實體元件照片與來源"}
+>
+  <h2>{english ? "See the physical parts" : "把名詞對上實物"}</h2>
   <p>
-    以下是實際元件的外觀例子，大小比例與配置因平台而異。照片保留原樣；課堂筆記中的照片另經
-    AI 編排。
+    {
+      english
+        ? "These photos show example parts. Sizes and layout vary by platform. The original photos appear here, with AI adaptations in the illustrated note."
+        : "以下是實際元件的外觀例子，大小比例與配置因平台而異。照片保留原樣；課堂筆記中的照片另經 AI 編排。"
+    }
   </p>
   <div class="photo-grid">
     {
       photos.map((key) => {
-        const item = biosPhotos[key];
+        const item = english
+          ? { ...biosPhotos[key], ...biosPhotoCopyEn[key] }
+          : biosPhotos[key];
         return (
           <figure>
             <a
               href={`/images/bios-course/photos/${key}.jpg`}
-              aria-label={`放大：${item.title}`}
+              aria-label={
+                english ? `Enlarge: ${item.title}` : `放大：${item.title}`
+              }
             >
               <img
                 src={`/images/bios-course/photos/${key}.jpg`}
@@ -34,7 +45,12 @@ const photos = lessonPhotos[Astro.props.lesson - 1];
                 <p>{item.caption}</p>
                 <small>
                   © {item.author} / <a href={item.licenseUrl}>{item.license}</a>{" "}
-                  · <a href={item.url}>Wikimedia Commons 原圖</a>
+                  ·{" "}
+                  <a href={item.url}>
+                    {english
+                      ? "Original photo on Wikimedia Commons"
+                      : "Wikimedia Commons 原圖"}
+                  </a>
                 </small>
               </>
             </figcaption>

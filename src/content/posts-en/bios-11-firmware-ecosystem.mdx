@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 11. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 11. Examples use simplified models of a typical PC.
 
 A product BIOS team integrates firmware from several sources and adds what the board and product need. Much of the basic controller initialization can be reused.
 
@@ -26,32 +31,18 @@ RC stands for **Reference Code**. Delivery and licensing depend on the platform.
 
 ## Same CPU, different wiring
 
-In the [board matching demo](/posts/bios-11-firmware-ecosystem#動手試試同-cpu設定可以照抄嗎), board A uses GPIO A for the device power control, while board B uses GPIO C. Keep the firmware setting at GPIO A and change the board to B. Then change the setting to GPIO C. This model isolates the effect of one connection. Memory, power, ACPI descriptions, and boot timing can also differ between actual systems.
+In the board matching demo below, board A uses GPIO A for the device power control, while board B uses GPIO C. Keep the firmware setting at GPIO A and change the board to B. Then change the setting to GPIO C. This model isolates the effect of one connection. Memory, power, ACPI descriptions, and boot timing can also differ between actual systems.
 
-## A software engineer's view
+<BiosLab lesson={11} />
 
-Integrating a vendor software development kit (SDK) gives you existing capabilities. You still have to check compatibility, configuration, and when to call each function. A successful build confirms only part of the setup. When debugging, trace where the setting comes from, when it is applied, and which condition it affects. Intel publishes FSP binaries and settings by platform. [Intel FSP packages](https://github.com/intel/FSP)
+<BiosPhotos lesson={11} />
 
-## See the physical parts
+<BiosConcepts lesson={11} />
 
-![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+## Three takeaways
 
-The metal lid covers the processor. Firmware storage is a separate component.
+- Chip vendors supply part of the initialization code.
+- Firmware platforms provide reusable building blocks.
+- The product team integrates and verifies board-specific details.
 
-© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
-
-![PCH: Intel H81](/images/bios-course/photos/pch.jpg)
-
-The photo shows the chip package on a motherboard. The controllers are inside the package.
-
-© Jpogi · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_DH82H81_PCH.JPG)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-11.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-10-uefi-edk2) · [Next lesson →](/en/posts/bios-12-code-organization)
+<BiosLesson lesson={11} />

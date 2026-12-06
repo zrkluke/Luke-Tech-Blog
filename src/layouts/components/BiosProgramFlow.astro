@@ -1,28 +1,48 @@
-<bios-program-flow data-phase="stored" data-step="0">
+---
+import { biosText } from "@/lib/bios-copy";
+const locale = Astro.currentLocale;
+const t = biosText(locale);
+---
+
+<bios-program-flow data-locale={locale} data-phase="stored" data-step="0">
   <div class="flow-heading">
-    <span>互動小實驗 · 01</span><button
+    <span>{t("互動小實驗 · 01", "Interactive demo · 01")}</span><button
       type="button"
       data-action="reset"
-      disabled>重設</button
+      disabled>{t("重設", "Reset")}</button
     >
   </div>
-  <h3>程式如何變成執行結果？</h3>
-  <p class="intro">點選步驟，看看程式在哪裡、誰正在工作。</p>
-  <div class="steps" role="group" aria-label="程式執行步驟">
+  <h3>{t("程式如何變成執行結果？", "How does a program produce a result?")}</h3>
+  <p class="intro">
+    {
+      t(
+        "點選步驟，看看程式在哪裡、誰正在工作。",
+        "Choose a step to see where the program is and which component is working.",
+      )
+    }
+  </p>
+  <div
+    class="steps"
+    role="group"
+    aria-label={t("程式執行步驟", "Program execution steps")}
+  >
     <button type="button" data-step-button="0" aria-pressed="true" disabled
-      ><span>1</span>儲存在 SSD</button
+      ><span>1</span>{t("儲存在 SSD", "Stored on SSD")}</button
     >
     <button type="button" data-step-button="1" aria-pressed="false" disabled
-      ><span>2</span>載入 RAM</button
+      ><span>2</span>{t("載入 RAM", "Load into RAM")}</button
     >
     <button type="button" data-step-button="2" aria-pressed="false" disabled
-      ><span>3</span>CPU 執行</button
+      ><span>3</span>{t("CPU 執行", "Run on CPU")}</button
     >
   </div>
   <div
     class="hardware-flow"
     role="img"
-    aria-label="SSD 保存程式；RAM 尚未載入；CPU 尚未執行。"
+    aria-label={t(
+      "SSD 保存程式；RAM 尚未載入；CPU 尚未執行。",
+      "The SSD holds the program. RAM has not loaded it, and the CPU has not run it.",
+    )}
   >
     <div class="device ssd">
       <svg viewBox="0 0 80 64" aria-hidden="true"
@@ -35,15 +55,15 @@
           fill="#b14b68"></circle></svg
       >
       <div class="device-copy">
-        <strong>SSD</strong><span class="device-role">長期保存</span><span
-          class="program">程式：10 + 20</span
-        ><small>原始檔案一直保留</small>
+        <strong>SSD</strong><span class="device-role"
+          >{t("長期保存", "Long-term storage")}</span
+        ><span class="program">{t("程式：10 + 20", "Code: 10 + 20")}</span
+        ><small>{t("原始檔案一直保留", "Keeps the original file")}</small>
       </div>
     </div>
     <div class="connection load-link" aria-hidden="true">
-      <span class="link-label">載入副本</span><span class="track"></span><span
-        class="packet">&lt;/&gt;</span
-      >
+      <span class="link-label">{t("載入副本", "Copy")}</span><span class="track"
+      ></span><span class="packet">&lt;/&gt;</span>
     </div>
     <div class="device ram">
       <svg viewBox="0 0 80 64" aria-hidden="true"
@@ -55,16 +75,16 @@
         ></rect></svg
       >
       <div class="device-copy">
-        <strong>RAM</strong><span class="device-role">執行時的工作空間</span
-        ><span class="program ram-program">程式副本：10 + 20</span><small
-          data-ram-state>尚未載入</small
-        >
+        <strong>RAM</strong><span class="device-role"
+          >{t("執行時的工作空間", "Working memory")}</span
+        ><span class="program ram-program"
+          >{t("程式副本：10 + 20", "Copy: 10 + 20")}</span
+        ><small data-ram-state>{t("尚未載入", "Not loaded")}</small>
       </div>
     </div>
     <div class="connection execute-link" aria-hidden="true">
-      <span class="link-label">取得指令</span><span class="track"></span><span
-        class="packet">&lt;/&gt;</span
-      >
+      <span class="link-label">{t("取得指令", "Fetch")}</span><span
+        class="track"></span><span class="packet">&lt;/&gt;</span>
     </div>
     <div class="device cpu">
       <svg class="cpu-icon" viewBox="0 0 80 64" aria-hidden="true"
@@ -75,35 +95,61 @@
         ></rect><path d="m32 31 5-5m-5 5 5 5m11-5-5-5m5 5-5 5"></path></svg
       >
       <div class="device-copy">
-        <strong>CPU</strong><span class="device-role">取得並執行指令</span><span
-          class="calculation"><span>10 + 20 = </span><b data-answer>?</b></span
-        ><small data-cpu-state>尚未執行</small>
+        <strong>CPU</strong><span class="device-role"
+          >{t("取得並執行指令", "Fetches and runs instructions")}</span
+        ><span class="calculation"
+          ><span>10 + 20 = </span><b data-answer>?</b></span
+        ><small data-cpu-state>{t("尚未執行", "Not run")}</small>
       </div>
     </div>
   </div>
   <div class="flow-controls">
     <button class="play" type="button" data-action="play" disabled
       ><span aria-hidden="true">▶</span>
-      <span data-play-label>播放完整流程</span></button
+      <span data-play-label>{t("播放完整流程", "Play the full flow")}</span
+      ></button
     >
-    <button type="button" data-action="next" disabled>下一步：載入 RAM →</button
+    <button type="button" data-action="next" disabled
+      >{t("下一步：載入 RAM →", "Next: load into RAM →")}</button
     >
   </div>
   <div class="flow-result" role="status" aria-live="polite" aria-atomic="true">
-    <strong data-title>檔案已存好，還沒有開始計算。</strong><p data-description>
-      SSD 保存程式；存著「10 + 20」不代表已經算出 30。
+    <strong data-title
+      >{
+        t(
+          "檔案已存好，還沒有開始計算。",
+          "The file is stored. The calculation has not started.",
+        )
+      }</strong
+    ><p data-description>
+      {
+        t(
+          "SSD 保存程式；存著「10 + 20」不代表已經算出 30。",
+          "The SSD holds the instructions for 10 + 20. The answer appears when the CPU runs them.",
+        )
+      }
     </p>
   </div>
   <p class="model-note">
-    載入是複製：SSD
-    上的檔案仍然存在。這是一般應用程式的簡化流程，省略作業系統載入、管理記憶體與加速資料存取的細節。
+    {
+      t(
+        "載入是複製：SSD 上的檔案仍然存在。這是一般應用程式的簡化流程，省略作業系統載入、管理記憶體與加速資料存取的細節。",
+        "Loading makes a copy. The original file stays on the SSD. This model leaves out details of OS loading, memory management, and caching.",
+      )
+    }
   </p>
   <noscript
-    >啟用 JavaScript 後可切換步驟與播放動畫；上方圖示依序為 SSD、RAM、CPU。</noscript
+    >{
+      t(
+        "啟用 JavaScript 後可切換步驟與播放動畫；上方圖示依序為 SSD、RAM、CPU。",
+        "Enable JavaScript to choose steps and play the animation. The diagram shows the SSD, RAM, and CPU in order.",
+      )
+    }</noscript
   >
 </bios-program-flow>
 
 <script>
+  import { biosText } from "@/lib/bios-copy";
   type Phase = "stored" | "loading" | "loaded" | "executing" | "complete";
   class BiosProgramFlow extends HTMLElement {
     private step = 0;
@@ -196,6 +242,7 @@
       }, 3950);
     }
     private show(phase: Phase) {
+      const t = biosText(this.dataset.locale);
       this.phase = phase;
       this.step =
         phase === "stored"
@@ -210,34 +257,58 @@
       this.dataset.step = String(this.step);
       const copy: Record<Phase, [string, string, string, string]> = {
         stored: [
-          "檔案已存好，還沒有開始計算。",
-          "SSD 保存程式；存著「10 + 20」不代表已經算出 30。",
-          "尚未載入",
-          "尚未執行",
+          t(
+            "檔案已存好，還沒有開始計算。",
+            "The file is stored. The calculation has not started.",
+          ),
+          t(
+            "SSD 保存程式；存著「10 + 20」不代表已經算出 30。",
+            "The SSD holds the instructions for 10 + 20. The answer appears when the CPU runs them.",
+          ),
+          t("尚未載入", "Not loaded"),
+          t("尚未執行", "Not run"),
         ],
         loading: [
-          "把程式副本載入 RAM…",
-          "留意移動的小程式圖示：SSD 上的原始檔案仍然保留。",
-          "正在載入…",
-          "等待指令",
+          t("把程式副本載入 RAM…", "Loading a copy into RAM…"),
+          t(
+            "留意移動的小程式圖示：SSD 上的原始檔案仍然保留。",
+            "The moving icon represents a copy. The original file stays on the SSD.",
+          ),
+          t("正在載入…", "Loading…"),
+          t("等待指令", "Waiting for instructions"),
         ],
         loaded: [
-          "RAM 已有程式副本，但還沒算出答案。",
-          "工作空間準備好了。接下來由 CPU 取得並執行指令。",
-          "副本已就緒",
-          "等待執行",
+          t(
+            "RAM 已有程式副本，但還沒算出答案。",
+            "RAM holds the copy. The calculation is still pending.",
+          ),
+          t(
+            "工作空間準備好了。接下來由 CPU 取得並執行指令。",
+            "The workspace is ready. Next the CPU fetches and executes the instructions.",
+          ),
+          t("副本已就緒", "Copy ready"),
+          t("等待執行", "Waiting to run"),
         ],
         executing: [
-          "CPU 取得指令，正在計算…",
-          "這次箭頭從 RAM 指向 CPU；真正執行加法的是 CPU。",
-          "提供程式與資料",
-          "正在計算…",
+          t(
+            "CPU 取得指令，正在計算…",
+            "The CPU fetches instructions and calculates…",
+          ),
+          t(
+            "這次箭頭從 RAM 指向 CPU；真正執行加法的是 CPU。",
+            "The arrow shows the CPU fetching instructions from RAM and doing the addition.",
+          ),
+          t("提供程式與資料", "Provides code and data"),
+          t("正在計算…", "Calculating…"),
         ],
         complete: [
-          "CPU 算出答案：30。",
-          "SSD 保存檔案，RAM 提供工作空間，CPU 執行指令。三者的工作不同。",
-          "副本仍在 RAM",
-          "執行完成 ✓",
+          t("CPU 算出答案：30。", "The CPU calculates 30."),
+          t(
+            "SSD 保存檔案，RAM 提供工作空間，CPU 執行指令。三者的工作不同。",
+            "The SSD stores the file, RAM provides working space, and the CPU executes the instructions.",
+          ),
+          t("副本仍在 RAM", "Copy remains in RAM"),
+          t("執行完成 ✓", "Execution complete ✓"),
         ],
       };
       const [title, description, ram, cpu] = copy[phase];
@@ -249,10 +320,18 @@
       text("[data-ram-state]", ram);
       text("[data-cpu-state]", cpu);
       text("[data-answer]", phase === "complete" ? "30" : "?");
-      text("[data-play-label]", this.playing ? "停止播放" : "播放完整流程");
+      text(
+        "[data-play-label]",
+        this.playing
+          ? t("停止播放", "Stop playback")
+          : t("播放完整流程", "Play the full flow"),
+      );
       this.querySelector(".hardware-flow")!.setAttribute(
         "aria-label",
-        `SSD 保留原始程式。RAM：${ram}。CPU：${cpu}${phase === "complete" ? "，結果為 30" : ""}。`,
+        t(
+          `SSD 保留原始程式。RAM：${ram}。CPU：${cpu}${phase === "complete" ? "，結果為 30" : ""}。`,
+          `SSD retains the original program. RAM: ${ram}. CPU: ${cpu}${phase === "complete" ? ", result 30" : ""}.`,
+        ),
       );
       this.querySelectorAll<HTMLButtonElement>("[data-step-button]").forEach(
         (button) => {
@@ -268,10 +347,10 @@
       next.disabled = this.step === 2 || phase === "loading" || this.playing;
       next.textContent =
         this.step === 0
-          ? "下一步：載入 RAM →"
+          ? t("下一步：載入 RAM →", "Next: load into RAM →")
           : this.step === 1
-            ? "下一步：CPU 執行 →"
-            : "已完成三個步驟 ✓";
+            ? t("下一步：CPU 執行 →", "Next: run on CPU →")
+            : t("已完成三個步驟 ✓", "All steps complete ✓");
     }
   }
   if (!customElements.get("bios-program-flow"))

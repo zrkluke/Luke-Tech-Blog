@@ -10,6 +10,11 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
+import BiosDiagram from "@/components/BiosDiagram.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
 > BIOS and Firmware Fundamentals · Lesson 10. Examples use simplified models of a typical PC.
 
 UEFI defines firmware interfaces, EDK2 supplies code and tools for implementing firmware, and a BIOS image is a built firmware artifact for a target platform. The three names describe different kinds of things.
@@ -21,6 +26,8 @@ UEFI defines firmware interfaces, EDK2 supplies code and tools for implementing 
 **EDK2** is an open-source firmware development environment with shared code, libraries, modules, and build tools. A project still needs initialization code, board settings, and product features for its intended platform. Building turns that code and configuration into a deployable result. A **BIOS image** is the resulting firmware file, and flashing writes an image to flash memory. [TianoCore EDK2 project](https://github.com/tianocore/edk2)
 
 ## Compare the three roles
+
+<BiosDiagram lesson={10} />
 
 | Item               | Software equivalent          | Can it serve as the firmware image?                             |
 | ------------------ | ---------------------------- | --------------------------------------------------------------- |
@@ -34,20 +41,14 @@ Two motherboards can support UEFI while requiring different images. The path fro
 
 UEFI specifies standard firmware interfaces and services. PI describes firmware initialization phases such as SEC, PEI, and DXE. ACPI covers platform descriptions and power management interfaces used by the OS. People often call modern UEFI-based firmware “BIOS” in casual conversation.
 
-## See the physical parts
+<BiosPhotos lesson={10} />
 
-![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
+<BiosConcepts lesson={10} />
 
-Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
+## Three takeaways
 
-© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
+- UEFI defines a standard interface.
+- EDK2 supplies shared implementation code and tools.
+- The image is built for a particular platform.
 
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-10.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-09-acpi) · [Next lesson →](/en/posts/bios-11-firmware-ecosystem)
+<BiosLesson lesson={10} />

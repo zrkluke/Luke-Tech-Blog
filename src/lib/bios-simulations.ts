@@ -1,3 +1,5 @@
+import { biosText } from "./bios-copy.ts";
+
 export type Bit = 0 | 1;
 export function writeRegisterFields(
   state: { rw: Bit; event: Bit },
@@ -22,6 +24,9 @@ export function writeAddress(
 ) {
   return target === "led" ? { ...state, led: value } : { ...state, ram: value };
 }
-export function lidResult(closed: boolean, policy: string) {
-  return closed && policy === "sleep" ? "進入睡眠" : "繼續運作";
+export function lidResult(closed: boolean, policy: string, locale?: string) {
+  const t = biosText(locale);
+  return closed && policy === "sleep"
+    ? t("進入睡眠", "Goes to sleep")
+    : t("繼續運作", "Keeps running");
 }

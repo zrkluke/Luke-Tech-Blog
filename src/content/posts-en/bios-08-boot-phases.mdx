@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 8. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 8. Examples use simplified models of a typical PC.
 
 An ordinary application starts with usable memory. Early firmware has to establish that working environment first. Initialization happens in phases as resources become available.
 
@@ -29,11 +34,13 @@ Platform Initialization (**PI**) describes how firmware prepares the hardware an
 | DXE   | Initialize more hardware and provide boot services          |
 | BDS   | Select and start a boot option                              |
 
-Available main memory is the transition to watch. In the [boot flow animation](/posts/bios-08-boot-phases#動手試試主記憶體何時能用), compare the resources before and after PEI. DXE can use the larger workspace to load more modules. BDS selects and starts a boot option, then the bootloader loads the OS. The exact flow varies by platform. [PI specification overview](https://uefi.org/specs/PI/1.8/V2_Overview.html)
+Available main memory is the transition to watch. In the boot flow animation below, compare the resources before and after PEI. DXE can use the larger workspace to load more modules. BDS selects and starts a boot option, then the bootloader loads the OS. The exact flow varies by platform. [PI specification overview](https://uefi.org/specs/PI/1.8/V2_Overview.html)
 
-## A software engineer's view
+<BiosLab lesson={8} />
 
-A service that depends on a database can fail when started too early, even if its code is sound. Firmware also needs the resources for each phase in place. Power, clock signals, and reset are among those dependencies. A fixed wait does not guarantee that the hardware is ready.
+<BiosPhotos lesson={8} />
+
+<BiosConcepts lesson={8} />
 
 <details>
 <summary>Temporary memory and handoff data</summary>
@@ -42,26 +49,10 @@ A service that depends on a database can fail when started too early, even if it
 
 </details>
 
-## See the physical parts
+## Three takeaways
 
-![RAM: DDR4 memory module](/images/bios-course/photos/ram.jpg)
+- Boot phases describe code execution and resource readiness.
+- Main memory becomes usable after initialization in PEI.
+- Later modules need the right resources before they can run.
 
-DDR4 is a memory standard. The red cover in the photo is a heat spreader. The module provides working memory for running programs.
-
-© ElooKoN · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](<https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg>)
-
-![SPI flash: Winbond 25Q80BV](/images/bios-course/photos/flash.jpg)
-
-Flash memory retains data without power. SPI is the communication interface. The package alone does not show which firmware is stored inside.
-
-© Raimond Spekking · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Terra_Pad_1050_-_Winbond_25Q80BVSIG_on_mainboard-0640.jpg)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-08.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[← Previous lesson](/en/posts/bios-07-gpio) · [Next lesson →](/en/posts/bios-09-acpi)
+<BiosLesson lesson={8} />

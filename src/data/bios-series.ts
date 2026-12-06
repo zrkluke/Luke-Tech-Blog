@@ -16,3 +16,18 @@ export const biosSeries = [
   number: index + 1,
   slug: `bios-${String(index + 1).padStart(2, "0")}-${slug}`,
 }));
+
+export const biosTitlesEn = [
+  "How Does a Computer Run a Program?",
+  "Why Does a Computer Need BIOS?",
+  "How Does Software Control Hardware?",
+  "MMIO and Hardware Addresses",
+  "What Does the PCH Do?",
+  "BIOS and Operating System Drivers",
+  "GPIO Inputs and Outputs",
+  "Why Does Firmware Boot in Phases?",
+  "How ACPI Helps the OS Understand the Hardware",
+  "UEFI, EDK2, and the BIOS Image",
+  "Intel, AMI, and the Product BIOS Team",
+  "Modules, Libraries, and Packages in EDK2",
+];

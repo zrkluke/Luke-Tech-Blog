@@ -10,7 +10,12 @@ image: "/images/post/bios-fundamentals-cover.jpg"
 draft: false
 ---
 
-> BIOS and Firmware Fundamentals · Lesson 1. Examples use simplified models of a typical PC. Linked simulations are in Traditional Chinese.
+import BiosLab from "@/components/BiosLab.astro";
+import BiosPhotos from "@/components/BiosPhotos.astro";
+import BiosConcepts from "@/components/BiosConcepts.astro";
+import BiosLesson from "@/components/BiosLesson.astro";
+
+> BIOS and Firmware Fundamentals · Lesson 1. Examples use simplified models of a typical PC.
 
 Saving a program to an SSD leaves it ready to use later. A program is a set of instructions, and the CPU carries them out. This distinction is also the starting point for understanding BIOS, the program that helps prepare the hardware when a computer starts. BIOS is a kind of firmware, software that provides low-level hardware control.
 
@@ -32,42 +37,25 @@ A typical application is loaded from storage into RAM. The CPU then fetches its 
 
 ## Follow the program
 
-In the [interactive demo](/posts/bios-01-computer-basics#動手試試保存載入與執行), select the steps for storage, loading, and CPU execution. The SSD keeps the original file, RAM gains a copy, and the result appears only when the CPU executes the instructions.
+In the interactive demo below, select the steps for storage, loading, and CPU execution. The SSD keeps the original file, RAM gains a copy, and the result appears only when the CPU executes the instructions.
 
-## A software engineer's view
+<BiosLab lesson={1} />
 
-A built executable on disk and a running process are different things. RAM gives the process working space, while the CPU executes instructions. Real systems also manage memory and use hardware to speed up access.
+<BiosPhotos lesson={1} />
 
-## Check your understanding
+<BiosConcepts lesson={1} />
 
-Can the CPU run instructions before Windows starts? Yes. It needs the hardware to reach the right starting state and to give it an instruction source. The next lesson shows where those first instructions come from.
+## Three takeaways
 
-## See the physical parts
+- The CPU executes instructions.
+- RAM holds working data while the SSD stores files over time.
+- A saved program starts doing work only when the CPU runs it.
 
-![CPU: Intel Core i5-2500K](/images/bios-course/photos/cpu-package.jpg)
+<details>
+<summary>Check your understanding: Can the CPU run instructions before Windows starts?</summary>
 
-The metal lid covers the processor. Firmware storage is a separate component.
+Yes. It needs the hardware to reach the right starting state and to give it an instruction source. The next lesson shows where those first instructions come from.
 
-© Ashley Pomeroy · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](https://commons.wikimedia.org/wiki/File:Intel_Core_i5-2500k_7754.jpg)
+</details>
 
-![RAM: DDR4 memory module](/images/bios-course/photos/ram.jpg)
-
-DDR4 is a memory standard. The red cover in the photo is a heat spreader. The module provides working memory for running programs.
-
-© ElooKoN · [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) · [Original photo](<https://commons.wikimedia.org/wiki/File:RAM_Module_(SDRAM-DDR4).jpg>)
-
-![SSD: Samsung 860 Pro with its case open](/images/bios-course/photos/ssd.jpg)
-
-This 2.5-inch drive contains a circuit board and memory chips that retain data.
-
-© Michael Bemmerl · [CC BY 3.0 DE](https://creativecommons.org/licenses/by/3.0/de/) · [Original photo](https://commons.wikimedia.org/wiki/File:Samsung_SSD_860_Pro_opened.jpg)
-
-## Illustrated class note
-
-The downloadable note is in Traditional Chinese. The component photos in the note were adapted with AI. See the original photos and credits above. The illustrated adaptation is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
-
-<a href="/images/bios-course/lesson-01.png" download>
-  Download the illustrated note (PNG)
-</a>
-
-[Next lesson →](/en/posts/bios-02-why-bios)
+<BiosLesson lesson={1} />
