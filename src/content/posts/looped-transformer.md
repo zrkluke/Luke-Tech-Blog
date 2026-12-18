@@ -6,7 +6,7 @@ authors: ["Luke Kong"]
 categories: ["AI"]
 tags: ["LLM", "Looped Transformer", "Chain of Thought", "KV Cache"]
 audience: "engineer"
-image: "/images/post/looped-transformer-cover.jpg"
+image: "/images/post/looped-transformer-16-to-8.jpg"
 draft: false
 ---
 
