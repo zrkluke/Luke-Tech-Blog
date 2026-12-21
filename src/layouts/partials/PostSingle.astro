@@ -22,9 +22,9 @@ const shareUrlPath =
 
 <section class="section">
   <div class="container">
-    <div class="row px-3">
-      <div class="mx-auto lg:col-8">
-        <div class="rounded-xl px-9 py-12 shadow md:p-[60px]">
+    <div class="row md:px-3">
+      <div>
+        <div class="mx-auto max-w-[840px] rounded-xl px-2 py-12 shadow md:p-[60px]">
           <article>
             <h1 set:html={markdownify(title)} class="h2" />
             <ul
@@ -79,7 +79,7 @@ const shareUrlPath =
                 <Image src={image} height={500} width={1000} alt={title} />
               )
             }
-            <div class="content mb-16 text-left">
+            <div class="content post-body mb-16 text-left">
               <Content />
             </div>
           </article>

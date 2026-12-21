@@ -146,6 +146,48 @@
 }
 
 /* content style */
+.content.post-body {
+  @apply text-lg md:text-xl;
+  line-height: 1.75;
+  overflow-wrap: anywhere;
+
+  p,
+  li {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  pre {
+    font-size: 0.875rem;
+    overflow-x: auto;
+  }
+
+  @variant max-md {
+    table {
+      display: block;
+      overflow-x: auto;
+      border: 1px solid var(--color-border);
+    }
+
+    table::before {
+      content: none;
+    }
+
+    th,
+    td {
+      min-width: 8em;
+    }
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  ol > li::before {
+    content: none;
+  }
+}
+
 .content {
   @apply prose max-w-none;
   @apply prose-headings:mt-[.5em] prose-headings:mb-[.9em] prose-headings:font-bold prose-headings:text-text-dark;
