@@ -2,6 +2,7 @@
 title: "From Open Models to GPT-6.3 Astra: Why Is Everyone Talking About Looped Transformers?"
 description: "Follow the research behind Ouro, Dory and Inkling 2 Mini, and see why GPT-6.3 Astra and Anthropic’s Model 7 have prompted speculation about looping."
 date: 2026-12-18T00:01:00+08:00
+updated: 2026-12-21T08:52:00+08:00
 authors: ["Luke Kong"]
 categories: ["Tech Perspectives", "AI"]
 tags: ["LLM", "Looped Transformer", "Thinking Machines", "GPT-6.3 Astra"]
@@ -10,62 +11,168 @@ image: "/images/post/looped-transformer-astra.jpg"
 draft: false
 ---
 
-> This article draws primarily on [EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) and [EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) of the Tech.wav podcast (in Mandarin). I’ve included links to the papers and public reports for further reading.
+> This article is based primarily on [EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) and [EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) of Harry’s Mandarin podcast, Tech.wav. I recommend listening to both episodes for a fuller discussion of the technology, the industry and the models.
 
-Looped Transformers have made their way from university research into models built by frontier AI labs. In just over a month, NVIDIA, Thinking Machines and Zhipu each announced a model that uses this architecture.
+In just over a month, NVIDIA, Thinking Machines and Z.ai each announced a model built with a looped Transformer.
 
-## From research papers to open models
+An idea that researchers were exploring in university labs is starting to shape how frontier AI labs build their next generation of models.
 
-| Date                 | Paper or model                                                                                                  | What changed?                                                                                   |
-| -------------------- | --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| 2018-07-10           | [Universal Transformers](https://arxiv.org/abs/1807.03819)                                                      | Proposed passing data through the same part of a neural network repeatedly.                     |
-| 2023-01-30           | [Looped Transformers as Programmable Computers](https://arxiv.org/abs/2301.13196)                               | Showed how loops could simulate a simple computer.                                              |
-| 2025-02-07 and 02-24 | [Huginn](https://arxiv.org/abs/2502.05171) and [research on looped reasoning](https://arxiv.org/abs/2502.17416) | Tested whether extra passes could help models solve harder math problems.                       |
-| 2025-10-29           | [ByteDance’s Ouro](https://arxiv.org/abs/2510.25741)                                                            | Released a paper and a family of open looped language models.                                   |
-| 2026-10-16           | [NVIDIA Dory](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16)                               | Released model weights and let users choose the number of passes.                               |
-| 2026-11-20           | [Thinking Machines Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/)                            | Released a model with three fixed passes and a research variant with an adjustable pass count.  |
-| 2026-11-23           | [Zhipu GLM-5.4](https://z.ai/blog/glm-5.4)                                                                      | Described the looping design of its flagship model. The weights were still private at the time. |
+Some people suspect that OpenAI’s latest GPT-6.3 Astra and Anthropic’s unreleased Model 7 use a similar design.
 
-Dory has 4 billion parameters, Inkling 2 Mini has 26.4 billion and GLM-5.4 has about 750 billion. The largest of these looped models has nearly 200 times as many parameters as the smallest.
+Why are so many AI labs interested in looping?
+
+## How long did it take to go from research to commercial models?
+
+The idea behind looped Transformers dates back to 2018.
+
+### 2018–2025 · Researchers put the idea to the test
+
+- **July 2018 · [Universal Transformers](https://arxiv.org/abs/1807.03819)**\
+  The authors proposed running the same section of a neural network repeatedly.
+
+- **January 2023 · [Looped Transformers as Programmable Computers](https://arxiv.org/abs/2301.13196)**\
+  Researchers showed how a Transformer could use loops to simulate a simple computer.
+
+- **February 2025 · [Huginn](https://arxiv.org/abs/2502.05171) and [research on looped reasoning](https://arxiv.org/abs/2502.17416)**\
+  Researchers tested whether giving a model more passes could improve its mathematical reasoning.
+
+### 2025–2026 · AI labs start releasing models
+
+- **October 29, 2025 · [ByteDance Ouro](https://arxiv.org/abs/2510.25741)**\
+  ByteDance published a paper and open-sourced a family of looped language models.
+
+- **October 16, 2026 · [NVIDIA Dory](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16)**\
+  NVIDIA released the model weights and let users choose how many passes to run.
+
+- **November 20, 2026 · [Thinking Machines Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/)**\
+  Thinking Machines released a model that runs three passes and a research version with an adjustable pass count.
+
+- **November 23, 2026 · [Z.ai GLM-5.4](https://z.ai/blog/glm-5.4)**\
+  Z.ai introduced looping in its flagship model. The weights were unavailable at launch.
+
+How much do the three most recent models differ in size?
+
+| Model                            |        Parameters |
+| -------------------------------- | ----------------: |
+| NVIDIA Dory                      |         4 billion |
+| Thinking Machines Inkling 2 Mini |      26.4 billion |
+| Z.ai GLM-5.4                     | About 750 billion |
+
+The flagship model has nearly 200 times as many parameters as the small open model. Both use looping.
 
 ## How does a looped Transformer differ from a conventional Transformer?
 
-- **Conventional Transformer.** To predict the next token, data passes through each layer of the neural network once.
-- **Looped Transformer.** The same section of the network runs repeatedly, picking up where the previous pass left off.
-- **The benefit.** A model may solve harder problems without getting bigger. Two extra passes through the middle four layers of an eight-layer model give it 16 layers of computation.
-- **The cost.** Each extra pass takes time and computing power. The model may respond more slowly without improving its accuracy.
+Imagine an AI model with eight layers.
 
-If you’re curious about how the same section of a neural network can produce different results on successive passes, see [How Looped Transformers Work](/en/posts/looped-transformer).
+- **Conventional Transformer**\
+  Data travels from the first layer to the eighth, passing through each layer once.
+
+- **Looped Transformer**\
+  The model runs the middle four layers three times. Each pass picks up where the previous one left off.
+
+Those eight layers now do the equivalent of 16 layers of computation.
+
+What do we gain?
+
+- **More computation without a bigger model.** Reusing the same layers increases computational depth.
+- **A better shot at harder problems.** This can help with math and coding tasks that take several reasoning steps.
+- **Control over the trade-off between speed and accuracy.** Some models let users choose the number of passes.
+
+There are two costs to keep in mind.
+
+- **Answers can take longer.** Each extra pass takes time and compute.
+- **Returns can diminish.** Extra passes don’t guarantee more correct answers.
+
+If you’re curious about why running the same section of a neural network multiple times can produce different results, see [How Looped Transformers Work: 16 Layers of Computation in an 8-Layer Model](/en/posts/looped-transformer).
 
 ## Why do people think GPT-6.3 Astra might use looping?
 
-According to [Does Astra Think in Loops?](https://bretkerr.substack.com/p/does-astra-think-in-loops), _The Information_ reported that Astra might use looping even before the first Astra model came out. Harry discussed two sets of evaluations in EP165.
+Even before the first Astra launched, The Information reported that OpenAI might be using a looped architecture, according to [Does Astra Think in Loops?](https://bretkerr.substack.com/p/does-astra-think-in-loops).
 
-The first Astra scored 57 on the Artificial Analysis Intelligence Index (AAII). [Version 6.2 scored 62](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol) and [6.3 reached 64](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence). That put 6.3 just one point behind Claude Fable 5.2 at a quarter of the average cost per evaluation task.
+After GPT-6.3 Astra came out, Harry discussed two sets of results on Tech.wav EP165.
 
-The UK AI Security Institute gave the models the same set of competition math problems and **asked for answers without any intermediate steps.** [Accuracy](https://arxiv.org/html/2612.03862v1) jumped from 36.3% for GPT-5.6 Sol to 69.8% for GPT-6 Astra and then 79.2% for 6.2. This evaluation didn’t include 6.3.
+### 1. Higher scores at a low cost per task
 
-In EP165, Harry suggested that Astra might already have been running more passes in 6.2, giving it more time to compute before responding. For 6.3, OpenAI may have used additional training to help the model apply that ability to tool use and code editing. I find that explanation plausible.
+Artificial Analysis measures performance across a range of AI tasks with its Artificial Analysis Intelligence Index (AAII).
 
-## What about Anthropic’s internal Model 7?
+Here’s how successive versions of Astra scored.
 
-In [internal evaluations published on December 10](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=20), Anthropic also asked for direct answers to arithmetic problems, puzzles and code reasoning questions. Relative to Claude Opus 4.6, Model 7’s score gain was about three times that of Mythos 5.2.
+| Model                                                                                                                                                      | AAII score |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------: |
+| GPT-6 Astra                                                                                                                                                |         57 |
+| [GPT-6.2 Astra](https://artificialanalysis.ai/articles/openai-has-the-2-model-in-the-intelligence-index-with-the-release-of-gpt-6-2-astra-and-gpt-6-2-sol) |         62 |
+| [GPT-6.3 Astra](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)                                                          |         64 |
+| Claude Fable 5.2                                                                                                                                           |         65 |
 
-**Could Model 7 use a looped Transformer too?** Neither company has confirmed that it uses looping. Scores alone make it hard to tell how much of the improvement came from architecture changes or better training methods.
+Astra gained seven points between its first release and 6.3.
+
+What caught my eye was the price. **GPT-6.3 Astra scored just one point below Claude Fable 5.2 at a quarter of the average cost per benchmark task.**
+
+### 2. A big jump in math scores without showing the work
+
+Ask an AI model to solve a math problem and you’ll often see it write out the calculations before giving an answer.
+
+What happens if it has to skip those steps in its response?
+
+The [UK AI Security Institute](https://arxiv.org/html/2612.03862v1) gave several models the same set of competition math problems and asked for just the answers.
+
+| Model         | Accuracy |
+| ------------- | -------: |
+| GPT-5.6 Sol   |    36.3% |
+| GPT-6 Astra   |    69.8% |
+| GPT-6.2 Astra |    79.2% |
+
+Accuracy rose by nearly 43 percentage points from GPT-5.6 Sol to GPT-6.2 Astra. The study didn’t include GPT-6.3 Astra.
+
+What does this have to do with looping?
+
+Even when a model can only output the final answer, it can still run several passes internally before responding. A looped Transformer gives it a way to do that.
+
+### Could OpenAI have simply changed the number of passes?
+
+Harry put forward a hypothesis on EP165 that I find convincing.
+
+- **GPT-6.2 Astra** may have run more passes, giving the model more opportunities to reason before answering.
+- **GPT-6.3 Astra** may then have received additional training to improve its ability to use tools and edit code.
+
+If that’s what happened, OpenAI could build on an existing model and release more capable versions quickly by adjusting the pass count and refining the model with further training.
+
+## Is Anthropic taking the same approach with its next model?
+
+Anthropic described a similar experiment in its [December 10 report on internal evaluations, page 20](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=20).
+
+The researchers asked models to answer arithmetic, puzzle and code reasoning questions without writing out intermediate steps.
+
+Using Claude Opus 4.6 as the baseline, **the score gain for Anthropic’s internal Model 7 was about three times the gain for Mythos 5.2.**
+
+Could Model 7 use a looped Transformer too?
+
+Neither OpenAI nor Anthropic has confirmed it. Scores alone can’t tell us whether the gains came from a change in architecture or better training methods.
 
 ## Closing thoughts
 
-In just a few months, several AI labs brought looped Transformers into their products. Few fields move that quickly from research to commercial use. I’m excited to see what comes out of this competition.
+Eight years have passed since that early paper on looping.
+
+Yet just over a month separated NVIDIA’s release of the Dory weights from the launches by Thinking Machines and Z.ai.
+
+In many fields, it’s rare to see a new technology reach commercial products in a matter of months. That’s what excites me about this round of AI development.
+
+I’m looking forward to seeing what these labs come up with as they compete.
 
 ## References
 
 **Primary sources for this article**
 
-- [Tech.wav EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) — How looped Transformers work, with examples
-- [Tech.wav EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) — Astra’s evaluation results and speculation about its architecture
+- [Tech.wav EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) — How looped Transformers work, their benefits and costs, and examples of models that use them
+- [Tech.wav EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) — GPT-6.3 Astra’s benchmark results and the hypothesis that it uses looping
 
 **Further reading**
 
-- Early research and open models — [Universal Transformers](https://arxiv.org/abs/1807.03819), [Ouro](https://arxiv.org/abs/2510.25741)
-- Model design — [NVIDIA Dory](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16), [Thinking Machines Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/), [Zhipu GLM-5.4](https://z.ai/blog/glm-5.4)
-- Evaluations — [Artificial Analysis on GPT-6.3 Astra](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence), [UK AI Security Institute math evaluation](https://arxiv.org/html/2612.03862v1), [Anthropic’s internal evaluation, page 20](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=20)
+- [Universal Transformers](https://arxiv.org/abs/1807.03819)
+- [ByteDance Ouro](https://arxiv.org/abs/2510.25741)
+- [NVIDIA Dory](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16)
+- [Thinking Machines Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/)
+- [Z.ai GLM-5.4](https://z.ai/blog/glm-5.4)
+- [Artificial Analysis on GPT-6.3 Astra](https://artificialanalysis.ai/articles/gpt-6-3-astra-new-number-two-intelligence)
+- [UK AI Security Institute math evaluation](https://arxiv.org/html/2612.03862v1)
+- [Anthropic’s internal evaluation](https://assets.claude.com/3199356bf2d4d9dcf89f3d15d1eea9c3e40e2d40.pdf#page=20)

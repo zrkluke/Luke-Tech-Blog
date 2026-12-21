@@ -2,6 +2,7 @@
 title: "How Looped Transformers Work: 16 Layers of Computation in an 8-Layer Model"
 description: "An eight-layer example with Python pseudocode explains weight sharing and hidden states. Addition tasks, Dory and GLM-5.4 illustrate trade-offs in accuracy, training and memory."
 date: 2026-12-18T00:00:00+08:00
+updated: 2026-12-21T08:52:00+08:00
 authors: ["Luke Kong"]
 categories: ["AI"]
 tags: ["LLM", "Looped Transformer", "Chain of Thought", "KV Cache"]
@@ -10,17 +11,19 @@ image: "/images/post/looped-transformer-16-to-8.jpg"
 draft: false
 ---
 
-> This article draws primarily on [EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) and [EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) of the Tech.wav podcast (in Mandarin). I’ve included links to the papers and public reports for further reading.
+> This article is based primarily on [EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) and [EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) of Harry’s Mandarin podcast, Tech.wav. I recommend listening to both episodes for a fuller discussion of the technology, the industry and the models.
 
-Take an eight-layer Transformer and run its middle four layers three times. Each token now goes through 16 layers of computation (2 + 4 × 3 + 2), but the model only needs to store eight layers of weights.
+Suppose you have an eight-layer Transformer. You’d like to run 16 layers of computation, but your GPU can’t hold another eight layers of weights. What can you do?
 
-How can reusing the same weights help a model solve a problem it previously got wrong?
+Feed the output of layer 6 back into layer 3. Run the middle four layers three times in total.
 
-## Which computations does a looped Transformer repeat?
+That’s the basic idea behind a looped Transformer. The model stores eight layers of weights, yet each token goes through 16 layers of computation.
 
-A conventional Transformer converts tokens into vectors and updates them layer by layer using the surrounding context. When generating text, the model uses the output at the last position to predict the next token.
+## How do eight layers add up to 16?
 
-In our example, layer 6 sends its output back to layer 3 on the first two passes. On the third, it passes the result to layer 7.
+When a conventional Transformer predicts the next token, data moves forward from the first layer, passing through each layer once.
+
+Here’s the path it takes in our looped model.
 
 ```text
 Conventional Transformer
@@ -29,23 +32,26 @@ Conventional Transformer
 Looped Transformer
 1 → 2 → [3 → 4 → 5 → 6] → 7 → 8
          ↑           │
-         └───────────┘  3 passes in total
+         └───────────┘  3 passes total
 ```
 
-[Thinking Machines’ Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/) runs its middle 12 layers three times. The first six and last six run once each.
+The first two layers and the last two layers run once. The middle four run three times. That gives us **2 + 4 × 3 + 2 = 16 layers** of computation.
 
-| Model                   |    Start |          Looped core |      End | Layers traversed per token |
-| ----------------------- | -------: | -------------------: | -------: | -------------------------: |
-| Our eight-layer example | 2 layers |  4 layers × 3 passes | 2 layers |                         16 |
-| Inkling 2 Mini          | 6 layers | 12 layers × 3 passes | 6 layers |                         48 |
+[Thinking Machines’ Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/) follows the same pattern.
 
-Inkling 2 Mini has 24 layers and an effective depth of 48. It also uses a mixture of experts (MoE), so each token activates only a subset of the experts.
+| Model               | First layers | Looped layers | Final layers | Computational depth |
+| ------------------- | -----------: | ------------: | -----------: | ------------------: |
+| Eight-layer example |            2 |  4 × 3 passes |            2 |                  16 |
+| Inkling 2 Mini      |            6 | 12 × 3 passes |            6 |                  48 |
 
-MoE determines which experts process a token. Looping determines **how many times the same section of the network runs**.
+Inkling 2 Mini has 24 layers and a computational depth of 48. It also uses a mixture of experts (MoE). The two designs work together because they answer different questions.
 
-### Why do the results change if the weights stay the same?
+- **MoE** determines which experts process each token.
+- **Looping** determines how many times the same block of layers runs.
 
-Here’s our eight-layer model in Python pseudocode. `tokens` is a single sequence, and the shape of `state` is sequence length × hidden dimension.
+### Why do three passes with the same weights produce different results?
+
+Look at the assignment inside the loop in this Python pseudocode.
 
 ```python
 def predict_next(tokens):
@@ -56,143 +62,205 @@ def predict_next(tokens):
     return output_head(state[-1])
 ```
 
-`state` holds the hidden states, the vectors the model updates at each layer. On the first pass, `middle_four_layers` receives the output of layer 2. On the second pass, it receives the output of layer 6 from the previous pass.
+`state` holds the model’s current representation of the text, called the hidden state. For a single sequence, each token has a vector, so the shape of `state` is sequence length × vector dimension.
 
-The weights stay the same. What changes is **the hidden state passed in from the previous iteration**.
+Each call to `middle_four_layers` uses the same weights. What changes is the input.
+
+- **Pass 1** takes the output of layer 2.
+- **Pass 2** takes the result of the first pass.
+- **Pass 3** picks up where the second pass left off.
+
+The weights stay fixed while the hidden state changes.
 
 ### How does this differ from chain of thought?
 
-In EP163, Harry uses a SpongeBob example. The main character of a cartoon is a sponge. Who works the cash register at the restaurant where he works?
+In Tech.wav EP163, Harry uses a SpongeBob example. Here’s a paraphrase of the question in English.
 
-With chain-of-thought (CoT) reasoning, the model could first write “SpongeBob works at the Krusty Krab,” then use “Krusty Krab” as a clue to answer “Squidward.”
+> The main character of a cartoon is a sponge. Who runs the cash register at the restaurant where he works?
 
-A looped Transformer can also carry those associations in its hidden states from one pass to the next and answer “Squidward” directly. Reasoning in this vector space is called latent reasoning.
+With chain-of-thought (CoT) reasoning, the model could first write “The character is SpongeBob, and he works at the Krusty Krab.” It could then use “Krusty Krab” as a clue and answer “Squidward.”
 
-Even if the model gets the answer right in three passes, we can’t tell whether those passes correspond to the character, the restaurant and the cashier.
+A looped Transformer can keep intermediate clues in its hidden state, pass them on to the next iteration and answer “Squidward” directly. Reasoning in this vector space is called latent reasoning.
 
-Chain of thought adds **reasoning tokens**. Looping adds **computational depth per token**. A model can use both.
+Both approaches let the model spend more compute on a problem. They spend it in different places.
 
-## Do extra passes improve accuracy?
+- **Chain of thought** generates more tokens to spell out intermediate steps.
+- **Looping** runs more computation before generating each token.
 
-The addition experiment compares separately trained architectures. The Dory experiment holds weights fixed and varies the number of passes at inference time.
+A model can use both. The answer alone tells us little about what happened inside. Even if three passes produce the right answer, we can’t assume the model figured out one clue per pass.
+
+## Do extra passes lead to more correct answers?
+
+Two experiments help separate the effects. The first compares models with different architectures. The second holds the weights fixed and changes only the number of passes.
 
 ### Can two layers match twelve on addition?
 
-[Saunshi and colleagues](https://arxiv.org/html/2502.17416v1) sampled random integers from 0 to 999 and trained models to predict the sum directly, without intermediate calculations. Here are the results for adding 32 integers from Table 1 of the paper.
+[Saunshi and colleagues](https://arxiv.org/abs/2502.17416) sampled integers from 0 to 999 and asked models to predict the sum directly, without providing intermediate calculations.
 
-| Model                       | Layers with distinct weights | Layers traversed | Accuracy |
-| --------------------------- | ---------------------------: | ---------------: | -------: |
-| Conventional 2-layer model  |                            2 |                2 |    38.8% |
-| 2 layers, 6 passes          |                            2 |               12 |    99.5% |
-| Conventional 12-layer model |                           12 |               12 |     100% |
+The researchers trained three models separately. These results from Table 1 show how often each model correctly added 32 integers.
 
-The two-layer model with six passes scored 60.7 percentage points higher than the single-pass two-layer model. It fell just 0.5 percentage points short of the 12-layer model at comparable compute.
+| Model                       | Computational depth | Accuracy |
+| --------------------------- | ------------------: | -------: |
+| Conventional 2-layer model  |                   2 |    38.8% |
+| 2 layers, 6 passes          |                  12 |    99.5% |
+| Conventional 12-layer model |                  12 |     100% |
 
-Closed-book questions that require factual recall gave a different result. Table 3 shows that models with more independent weights retained an advantage at comparable compute.
+On these addition problems, the looped two-layer model finished just 0.5 percentage points behind the conventional 12-layer model.
+
+The picture changed on closed-book questions that required recalling facts. Table 3 shows that at similar compute budgets, models with more independent weights still had an advantage.
 
 > **Takeaway** · Extra passes can help a model apply a rule repeatedly without necessarily helping it remember more facts.
 
-### How much does NVIDIA Dory gain going from one pass to four?
+### How much better does the same model get at fixing code?
 
-[NVIDIA tested Dory 1.0 4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16) with different pass counts on SWE-bench Verified, a benchmark drawn from real GitHub issues.
+[NVIDIA’s Dory 1.0 4B](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16) lets users set the number of passes. We can compare settings without retraining the model.
 
-| Dory passes | SWE-bench Verified resolution rate | Gain over previous setting |
-| ----------- | ---------------------------------: | -------------------------: |
-| 1           |                              50.3% |                          — |
-| 2           |                              59.5% |      9.2 percentage points |
-| 4           |                              61.8% |      2.3 percentage points |
+The benchmark, SWE-bench Verified, uses real software issues from GitHub.
 
-Going from one pass to four raised the resolution rate by 11.5 percentage points. The second pass accounted for 9.2 points, with the next two adding just 2.3.
+| Passes | Issues resolved | Gain over previous setting |
+| ------ | --------------: | -------------------------: |
+| 1      |           50.3% |                          — |
+| 2      |           59.5% |      9.2 percentage points |
+| 4      |           61.8% |      2.3 percentage points |
 
-> **Takeaway** · Each doubling of the pass count may yield a smaller improvement in the resolution rate.
+Going from one pass to two raised the resolution rate by 9.2 percentage points. Two more passes added just 2.3 points.
 
-## How does a model learn to use the previous pass?
+> **Takeaway** · Each pass costs compute, but the gains can shrink.
 
-[Figure 5 of the Huginn paper](https://arxiv.org/html/2502.05171v1) compares two failed training runs and one successful run. In the second run, training loss kept falling, but validation perplexity was nearly identical with one pass and 32 passes at inference. The model had learned to ignore the incoming hidden state.
+## Will a model use a loop just because we put one in the code?
 
-The researchers attributed this local minimum to their initialization and normalization settings. On the third run, they changed where they applied normalization and lowered the peak learning rate. Validation perplexity then fell as they added passes.
+The loop took two lines of Python. In training, a model can learn to ignore the result of the previous pass entirely.
 
-> **Takeaway** · A model can ignore the previous pass even as training loss keeps falling.
+### Why did Huginn perform the same after one pass and 32?
 
-### What can go wrong when adapting an existing model?
+[Figure 5 of the Huginn paper](https://arxiv.org/html/2502.05171v1) documents three training runs. The first two failed.
 
-[Zhipu](https://z.ai/blog/glm-5.4) ran the middle 28 layers of its pretrained GLM-5 again. Directly overwriting the hidden states after each pass caused their magnitudes to grow rapidly, shifting inputs to later layers away from the distribution they saw during pretraining.
+During the second run, training loss kept falling. Everything looked promising.
 
-The team added a separate gate for each pass and continued training. GLM-5.4 always runs two passes, and the gates determine how much new information to write back for each token.
+On the validation set, though, perplexity was nearly identical after one pass and 32. Even with 31 extra passes, the model barely improved at predicting the next token.
 
-> **Takeaway** · Controlling the size of each update helps stabilize inputs to downstream layers when adding loops to a pretrained model.
+The researchers suspected that their initialization and normalization choices had led the model to ignore the previous pass.
 
-### Is looping worth the compute on a fixed training budget?
+For the third run, they moved the normalization step and lowered the peak learning rate. Validation perplexity finally fell as the pass count rose.
 
-[Xiong and colleagues ran nearly 600 training experiments](https://arxiv.org/html/2610.26030v2). Their estimates favored a conventional Transformer when training compute was fixed and model size could vary freely.
+> **Takeaway** · Falling training loss alone can’t tell you whether a model has learned to use the loop.
 
-Section 6 reports a two-pass model trained with full backpropagation through both passes. Compared with a conventional Transformer, it had about 27% fewer non-embedding parameters, used about 8% more training compute and achieved slightly lower validation loss.
+### How did Z.ai add loops to a pretrained GLM-5?
 
-> **Takeaway** · Looping can trade extra training compute for a smaller model at similar validation loss.
+[Z.ai](https://z.ai/blog/glm-5.4) reran the middle 28 layers of a pretrained GLM-5. As the team fed each result back into the loop, the magnitude of the hidden states grew rapidly.
 
-### Does looping make reasoning harder to monitor?
+The later layers had been trained on a particular distribution of inputs. As the values grew, those layers began receiving inputs far outside the range they had seen in training.
 
-A monitor can use a model’s chain of thought to infer intent. When more reasoning stays in hidden states, the written chain of thought may offer fewer clues.
+The team added a separate gate for each pass and continued training.
 
-[Thinking Machines used LinuxArena](https://thinkingmachines.ai/news/inkling-2-mini/) to test a specially fine-tuned version of Inkling 2 Mini and a research model with an adjustable pass count. Both were asked to attempt covert side tasks while completing software engineering assignments.
+GLM-5.4 always runs two passes. For each token, the gate controls how much new information the model writes back on that pass.
 
-In this evaluation, the monitor, Qwen3.8-27B, detected nearly all the attempts.
+> **Takeaway** · Controlling the size of each update helps keep inputs to downstream layers close to their original distribution.
 
-> **Takeaway** · Even when some reasoning stays in hidden states, a monitor may still detect suspicious behavior through observable actions.
+### Is looping worth it on a fixed training budget?
 
-## Two costs to consider at deployment
+[Xiong and colleagues ran nearly 600 training experiments](https://arxiv.org/html/2610.26030v2). They estimated that a conventional Transformer offers the best value when training compute is fixed and model size is unconstrained.
 
-Our eight-layer example saves space for weights compared with a 16-layer model with distinct weights at every layer. Two other questions matter at deployment. How much memory does the cache use, and how long does a full answer take?
+What if the model has to fit on a single GPU?
+
+Section 6 of the paper describes a two-pass model trained with gradients flowing through both passes. Here’s how it compared with a conventional Transformer.
+
+- **About 27% fewer parameters**, excluding embedding layers.
+- **About 8% more training compute.**
+- **Slightly lower validation loss**, indicating slightly better predictions on the validation data.
+
+> **Takeaway** · When deployment limits model size, spending more compute during training can yield a smaller model with similar performance.
+
+### Can we monitor reasoning that stays inside the model?
+
+When a model does some of its reasoning in hidden states, its written chain of thought may give a monitor fewer clues.
+
+[Thinking Machines](https://thinkingmachines.ai/news/inkling-2-mini/) tested this in LinuxArena.
+
+The team fine-tuned Inkling 2 Mini and a research model with an adjustable pass count to try to carry out an extra task in secret while completing a software development assignment.
+
+The monitor, Qwen3.8-27B, still caught nearly every attempt.
+
+> **Takeaway** · A monitor can sometimes spot suspicious behavior from observable actions even when it can’t see the full reasoning process.
+
+## How much does a smaller model save at deployment?
+
+Our eight-layer model stores eight layers of weights and does 16 layers of computation.
+
+To work out how many users one GPU can serve and how long they’ll wait, we need to look at two more things.
 
 ### Can passes share the cache as well as the weights?
 
-During generation, models usually store keys and values for previous tokens so attention can reuse them at the next step. Together, these stored keys and values form the KV cache.
+As a model generates text, it stores keys and values for previous tokens so the attention mechanism can reuse them at the next step. Together, those entries form the KV cache.
 
-Layer 3 receives different hidden states on each pass, so its keys and values can also differ. Storing a separate copy per pass makes the cache grow with the pass count. As contexts grow longer and concurrent requests increase, parameter count alone tells us less about how much GPU memory we’ll need.
+Consider layer 3 in our example.
 
-With last-loop KV caching enabled, Dory overwrites the previous pass’s keys and values, keeping only the final pass’s cache. The cache stays at its single-pass size as the pass count increases.
+It receives a different hidden state on each pass. Even with the same weights, it can produce different keys and values each time.
 
-GLM-5.4’s second pass reuses a subset of keys and values selected by the first pass and retains its own keys and values for the most recent context. This gives it updated local information without a second full cache for the entire context.
+If we keep a separate copy for every pass, three passes mean three sets of cache entries for the looped layers. That memory adds up as conversations get longer and more people use the model at once.
 
-**Sharing weights doesn’t guarantee a shared cache.** KV cache size depends on how many keys and values each pass retains.
+Dory and GLM-5.4 take different approaches.
+
+- **Dory keeps only the final pass.** With Last-loop KV Caching enabled, each pass overwrites the previous keys and values. The cache stays the same size as it would for one pass.
+- **GLM-5.4 reuses selected entries.** The second pass reuses some keys and values selected in the first pass and keeps its own results for the most recent part of the context. That saves it from storing a second full copy.
+
+To estimate GPU memory use, you need both the parameter count and the amount of cache retained across passes.
 
 ### Can a model finish sooner while generating fewer tokens per second?
 
-Each pass waits for the last one to finish, which can slow down individual tokens. Total generation time also depends on how many tokens the answer needs. Suppose settings A and B both solve the same problem correctly. Here’s a hypothetical comparison of generation time alone.
+Suppose two models answer the same question correctly. We’ll compare generation time alone.
 
 | Setting | Tokens per second | Total tokens | Generation time |
 | ------- | ----------------: | -----------: | --------------: |
 | A       |                50 |        1,000 |      20 seconds |
 | B       |                40 |          600 |      15 seconds |
 
-B takes 25% longer per token but uses 40% fewer tokens overall, finishing five seconds sooner. If both settings had to generate 1,000 tokens, B would take 25 seconds.
+B generates just 40 tokens per second, but it finishes in 600 tokens. It beats A by five seconds.
 
-A large enough drop in **total tokens per problem** can offset the extra time per token.
+If B also needed 1,000 tokens, it would take 25 seconds.
+
+Looping adds work to each token. To deliver the answer sooner, the model has to save enough tokens to offset the extra time per step.
 
 ### Can we save extra passes for difficult decisions?
 
-When writing code, should a predictable closing bracket get as much compute as deciding whether a boundary condition calls for `<` or `<=`?
+When writing code, should a model spend as much compute closing a parenthesis as it spends deciding whether a boundary check needs `<` or `<=`?
 
-Some models use a fixed pass count. Others let users set it at inference time. With dynamic looping, the model decides after each pass whether the current token needs another one.
+There are three ways to set the pass count.
 
-The challenge is **judging whether another pass is worthwhile** before the model knows the answer.
+- **Fix it in advance.** Inkling 2 Mini runs three passes for every token.
+- **Let the user choose.** Dory lets the user set the pass count before a run.
+- **Let the model decide.** After each pass, the model decides whether this token needs another one.
 
-## Closing thoughts
+The third approach is called dynamic looping.
 
-**A looped Transformer reuses weights to increase computational depth without adding parameters.** If a larger model won’t fit on your GPU and your task requires multistep reasoning, such as solving math problems or fixing code, looping is worth exploring.
+The hard part is deciding whether another pass is worth the cost before the model knows the answer.
 
-Each pass costs compute, and the KV cache may grow. Extra passes may offer little value for factual recall or services with tight latency requirements. To compare options, run the same problems on the same hardware and measure accuracy, time per problem and peak memory use.
+## When should you use a looped Transformer?
 
-For a look at how these experiments might shape frontier models, see [From Open Models to GPT-6.3 Astra: Why Is Everyone Talking About Looped Transformers?](/en/posts/looped-transformer-trends).
+If a larger model won’t fit on your GPU and your workload involves repeated reasoning, such as solving math problems or fixing code, a looped Transformer is worth trying. Sharing weights lets a smaller model run deeper computations.
+
+If your workload mostly involves recalling facts, more passes may offer little benefit.
+
+For services that need extremely low latency or handle many long conversations at once, the extra computation and cache can eat into the savings.
+
+To compare models, run the same questions on the same GPU and measure **how many answers are correct, how long each answer takes and how much GPU memory the model uses at its peak**.
+
+For a look at why this technology has prompted speculation about GPT-6.3 Astra, see [From Open Models to GPT-6.3 Astra: Why Is Everyone Talking About Looped Transformers?](/en/posts/looped-transformer-trends).
 
 ## References
 
 **Primary sources for this article**
 
-- [Tech.wav EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) — 46:08 Looped Transformers, 52:23 How they work, 1:04:13 Benefits and costs
-- [Tech.wav EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) — 41:18 GPT-6.3 Astra, 1:08:45 Speculation about deeper looping in Astra
+- [Tech.wav EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c)\
+  46:08 Looped Transformers, 52:23 How they work, 1:04:13 Benefits and costs.
+- [Tech.wav EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm)\
+  41:18 GPT-6.3 Astra, 1:08:45 Speculation about deeper looping in Astra.
 
 **Further reading**
 
-- Reasoning and training — [Saunshi et al. on addition](https://arxiv.org/html/2502.17416v1), [Huginn training experiments](https://arxiv.org/html/2502.05171v1), [Xiong et al. on training costs](https://arxiv.org/html/2610.26030v2)
-- Model design and deployment — [Thinking Machines Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/), [NVIDIA Dory](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16), [Zhipu GLM-5.4](https://z.ai/blog/glm-5.4)
+- [Saunshi et al. on addition](https://arxiv.org/html/2502.17416v1)
+- [Huginn training experiments](https://arxiv.org/html/2502.05171v1)
+- [Xiong et al. on training costs](https://arxiv.org/html/2610.26030v2)
+- [Thinking Machines Inkling 2 Mini](https://thinkingmachines.ai/news/inkling-2-mini/)
+- [NVIDIA Dory](https://huggingface.co/nvidia/NVIDIA-Nemotron-Labs-Dory1.0-4B-BF16)
+- [Z.ai GLM-5.4](https://z.ai/blog/glm-5.4)
