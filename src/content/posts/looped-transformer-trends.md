@@ -3,7 +3,7 @@ title: "從開源模型到 GPT-6.3 Astra，為什麼大家都在談 Looped Trans
 description: "從早期論文到 Ouro、Dory 和 Inkling 2 Mini，回顧循環模型的發展，再看 GPT-6.3 Astra 和 Anthropic 的 Model 7 為何引起相同的猜測。"
 date: 2026-12-18T00:01:00+08:00
 authors: ["Luke Kong"]
-categories: ["AI"]
+categories: ["科技觀點", "AI"]
 tags: ["LLM", "Looped Transformer", "Thinking Machines", "GPT-6.3 Astra"]
 audience: "non-technical"
 image: "/images/post/looped-transformer-astra.jpg"

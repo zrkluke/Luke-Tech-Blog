@@ -3,7 +3,7 @@ title: "From Open Models to GPT-6.3 Astra: Why Is Everyone Talking About Looped 
 description: "Follow the research behind Ouro, Dory and Inkling 2 Mini, and see why GPT-6.3 Astra and Anthropic’s Model 7 have prompted speculation about looping."
 date: 2026-12-18T00:01:00+08:00
 authors: ["Luke Kong"]
-categories: ["AI"]
+categories: ["Tech Perspectives", "AI"]
 tags: ["LLM", "Looped Transformer", "Thinking Machines", "GPT-6.3 Astra"]
 audience: "non-technical"
 image: "/images/post/looped-transformer-astra.jpg"
