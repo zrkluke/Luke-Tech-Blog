@@ -7,7 +7,7 @@ authors: ["Luke Kong"]
 categories: ["Tech Perspectives", "AI"]
 tags: ["LLM", "Looped Transformer", "Thinking Machines", "GPT-6.3 Astra"]
 audience: "non-technical"
-image: "/images/post/looped-transformer-astra.jpg"
+image: "/images/post/looped-transformer-trends-v3-en.jpg"
 draft: false
 ---
 
