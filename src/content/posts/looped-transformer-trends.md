@@ -1,8 +1,8 @@
 ---
 title: "從開源模型到 GPT-6.3 Astra，為什麼大家都在談 Looped Transformer？"
-description: "從早期論文到 Ouro、Dory 和 Inkling 2 Mini，回顧循環模型的發展，再看 GPT-6.3 Astra 和 Anthropic 的 Model 7 為何引起相同的猜測。"
+description: "從早期論文、開源模型到馬斯克公布的 Grok 4.9 與 3.6T 訓練計畫，看看循環架構為何受到關注，以及 GPT-6.3 Astra 和 Model 7 的評測透露了哪些線索。"
 date: 2026-12-18T00:01:00+08:00
-updated: 2026-12-21T08:52:00+08:00
+updated: 2026-12-22T08:00:46+08:00
 authors: ["Luke Kong"]
 categories: ["科技觀點", "AI"]
 tags: ["LLM", "Looped Transformer", "Thinking Machines", "GPT-6.3 Astra"]
@@ -15,7 +15,9 @@ draft: false
 
 短短一個多月內，NVIDIA、Thinking Machines 和智譜陸續發表了採用 Looped Transformer 的模型。
 
-這項過去還在大學實驗室研究的技術，已經開始影響前沿 AI 實驗室開發下一代模型的方式。
+到了 12 月，馬斯克也公開表示，Grok 4.9 和下一款 3.6 兆參數的模型都採用循環架構。
+
+這項從大學實驗室走出來的技術，已經開始影響前沿 AI 實驗室開發下一代模型的方式。
 
 甚至連 OpenAI 最新的 GPT-6.3 Astra，以及 Anthropic 尚未公開的 Model 7，都有人猜測採用了類似的架構。
 
@@ -50,15 +52,27 @@ Looped Transformer 的概念，最早可以追溯到 2018 年。
 - **2026 年 11 月 23 日｜[智譜 GLM-5.4](https://z.ai/blog/glm-5.4)**\
   將循環架構用在自家的旗艦模型上，發表時尚未開放模型權重。
 
-這三家實驗室推出的模型，規模差距有多大？
+### 2026 年 12 月，馬斯克公布兩款 Grok 的開發進度
 
-| 模型                             |      參數量 |
-| -------------------------------- | ----------: |
-| NVIDIA Dory                      |       40 億 |
-| Thinking Machines Inkling 2 Mini |      264 億 |
-| 智譜 GLM-5.4                     | 約 7,500 億 |
+12 月 18 日，馬斯克在 [X 上公布 Grok 的開發時程](https://x.com/elonmusk/status/2133743338071212488)。以下節錄自[貼文備份](https://nitter.cf/elonmusk/status/2133743338071212488)。
 
-從小型開源模型到大型旗艦模型，參數量相差將近 200 倍，卻都採用了循環架構。
+> Grok 1.8T, which is looped […] releases in about 3 or 4 weeks as Grok 4.9.
+>
+> Grok 3.6T (looped) starts training on Christmas Eve.
+
+馬斯克預計 Grok 4.9 在完成預訓練後進入強化學習，約在 2027 年 1 月上旬到中旬發布。至於規模再大一倍的 Grok 3.6T，他只公布了預計開始訓練的日期。
+
+### 哪些實驗室已公開說明採用循環架構？
+
+| AI 實驗室         | 模型           |      參數量 | 公開進度                  |
+| ----------------- | -------------- | ----------: | ------------------------- |
+| NVIDIA            | Dory           |       40 億 | 已開放模型權重            |
+| Thinking Machines | Inkling 2 Mini |      264 億 | 已發布                    |
+| 智譜              | GLM-5.4        | 約 7,500 億 | 已發布                    |
+| xAI               | Grok 4.9       |      1.8 兆 | 12 月 18 日公布時仍在訓練 |
+| xAI               | Grok 3.6T      |      3.6 兆 | 預計 12 月 24 日開始訓練  |
+
+從 NVIDIA 的 Dory 到 xAI 計畫訓練的 Grok 3.6T，參數量相差 900 倍。為什麼小到 40 億、大到 3.6 兆參數的模型，都選擇讓同一段神經網路重複運算？
 
 ## Looped Transformer 跟傳統 Transformer 差在哪裡？
 
@@ -155,7 +169,7 @@ Model 7 會不會也採用了 Looped Transformer？
 
 從第一篇相關論文發表到今天，Looped Transformer 已經發展了 8 年。
 
-但從 NVIDIA 開放 Dory 的模型權重，到 Thinking Machines 和智譜陸續推出自己的模型，只花了一個多月。
+從 NVIDIA 開放 Dory 的模型權重，到 Thinking Machines 和智譜推出新模型，再到馬斯克公布兩款 Grok 的計畫，前後只隔了兩個月。
 
 AI 新技術能在短短幾個月內快速落地、商業化，這樣的速度在很多領域都很少見。
 
@@ -167,6 +181,10 @@ AI 新技術能在短短幾個月內快速落地、商業化，這樣的速度�
 
 - [《科技浪》EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) — Looped Transformer 的運作原理、優劣勢與模型實例
 - [《科技浪》EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) — GPT-6.3 Astra 的評測表現與循環架構推測
+
+**Grok 開發進度**
+
+- 馬斯克，2026 年 12 月 18 日發布的 [X 原文](https://x.com/elonmusk/status/2133743338071212488)（[貼文備份](https://nitter.cf/elonmusk/status/2133743338071212488)）
 
 **延伸閱讀**
 

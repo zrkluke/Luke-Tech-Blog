@@ -1,8 +1,8 @@
 ---
 title: "From Open Models to GPT-6.3 Astra: Why Is Everyone Talking About Looped Transformers?"
-description: "Follow the research behind Ouro, Dory and Inkling 2 Mini, and see why GPT-6.3 Astra and Anthropic’s Model 7 have prompted speculation about looping."
+description: "Trace looping from early research and open models to Elon Musk’s plans for Grok 4.9 and Grok 3.6T, then explore what the benchmarks suggest about GPT-6.3 Astra and Model 7."
 date: 2026-12-18T00:01:00+08:00
-updated: 2026-12-21T08:52:00+08:00
+updated: 2026-12-22T08:00:46+08:00
 authors: ["Luke Kong"]
 categories: ["Tech Perspectives", "AI"]
 tags: ["LLM", "Looped Transformer", "Thinking Machines", "GPT-6.3 Astra"]
@@ -14,6 +14,8 @@ draft: false
 > This article is based primarily on [EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) and [EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) of Harry’s Mandarin podcast, Tech.wav. I recommend listening to both episodes for a fuller discussion of the technology, the industry and the models.
 
 In just over a month, NVIDIA, Thinking Machines and Z.ai each announced a model built with a looped Transformer.
+
+In December, Elon Musk said that Grok 4.9 and a forthcoming 3.6-trillion-parameter model both use looping.
 
 An idea that researchers were exploring in university labs is starting to shape how frontier AI labs build their next generation of models.
 
@@ -50,15 +52,27 @@ The idea behind looped Transformers dates back to 2018.
 - **November 23, 2026 · [Z.ai GLM-5.4](https://z.ai/blog/glm-5.4)**\
   Z.ai introduced looping in its flagship model. The weights were unavailable at launch.
 
-How much do the three most recent models differ in size?
+### December 2026 · Elon Musk shares plans for two Grok models
 
-| Model                            |        Parameters |
-| -------------------------------- | ----------------: |
-| NVIDIA Dory                      |         4 billion |
-| Thinking Machines Inkling 2 Mini |      26.4 billion |
-| Z.ai GLM-5.4                     | About 750 billion |
+On December 18, Musk [posted Grok’s development timeline on X](https://x.com/elonmusk/status/2133743338071212488). Here are two excerpts from [an archived copy](https://nitter.cf/elonmusk/status/2133743338071212488).
 
-The flagship model has nearly 200 times as many parameters as the small open model. Both use looping.
+> Grok 1.8T, which is looped […] releases in about 3 or 4 weeks as Grok 4.9.
+>
+> Grok 3.6T (looped) starts training on Christmas Eve.
+
+Musk expected Grok 4.9 to move from pretraining to reinforcement learning before a release in early to mid-January 2027. For Grok 3.6T, a model twice the size, he gave only a planned training start date.
+
+### Which labs have publicly announced looped models?
+
+| AI lab            | Model          |        Parameters | Public status                           |
+| ----------------- | -------------- | ----------------: | --------------------------------------- |
+| NVIDIA            | Dory           |         4 billion | Weights released                        |
+| Thinking Machines | Inkling 2 Mini |      26.4 billion | Released                                |
+| Z.ai              | GLM-5.4        | About 750 billion | Released                                |
+| xAI               | Grok 4.9       |      1.8 trillion | Still in training as of December 18     |
+| xAI               | Grok 3.6T      |      3.6 trillion | Training scheduled to start December 24 |
+
+xAI’s planned Grok 3.6T has 900 times as many parameters as NVIDIA’s Dory. Why would models ranging from 4 billion to 3.6 trillion parameters all run the same section of a neural network repeatedly?
 
 ## How does a looped Transformer differ from a conventional Transformer?
 
@@ -153,7 +167,7 @@ Neither OpenAI nor Anthropic has confirmed it. Scores alone can’t tell us whet
 
 Eight years have passed since that early paper on looping.
 
-Yet just over a month separated NVIDIA’s release of the Dory weights from the launches by Thinking Machines and Z.ai.
+In just two months, NVIDIA released the Dory weights, Thinking Machines and Z.ai launched new models, and Musk announced plans for two Grok models.
 
 In many fields, it’s rare to see a new technology reach commercial products in a matter of months. That’s what excites me about this round of AI development.
 
@@ -165,6 +179,10 @@ I’m looking forward to seeing what these labs come up with as they compete.
 
 - [Tech.wav EP163](https://techwav.firstory.cc/episodes/cmwsoo3s500r101s32jotdr0c) — How looped Transformers work, their benefits and costs, and examples of models that use them
 - [Tech.wav EP165](https://techwav.firstory.cc/episodes/cmxmoyea202bv01zy3p88e1qm) — GPT-6.3 Astra’s benchmark results and the hypothesis that it uses looping
+
+**Grok development timeline**
+
+- Elon Musk’s [December 18, 2026 post on X](https://x.com/elonmusk/status/2133743338071212488) ([archived copy](https://nitter.cf/elonmusk/status/2133743338071212488))
 
 **Further reading**
 
